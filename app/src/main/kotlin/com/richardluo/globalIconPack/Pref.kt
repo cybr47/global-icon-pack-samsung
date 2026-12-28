@@ -12,6 +12,9 @@ const val MODE_SHARE = "share"
 const val MODE_PROVIDER = "provider"
 const val MODE_LOCAL = "local"
 
+// Also runs Recents, the search and the edge panels
+const val ONE_UI_HOME_PACKAGE = "com.sec.android.app.launcher"
+
 object Pref {
   val MODE = "mode" defaultTo MODE_LOCAL
   val ICON_PACK = "iconPack" defaultTo ""
@@ -30,17 +33,12 @@ object Pref {
   val ICON_PACK_SHAPE_COLOR = "iconPackShapeColor" defaultTo Color.WHITE
   val ICON_PACK_ENABLE_UPON = "iconPackEnableUpon" defaultTo true
 
-  val PIXEL_LAUNCHER_PACKAGE =
-    "pixelLauncherPackage" defaultTo "com.google.android.apps.nexuslauncher"
   val NO_SHADOW = "noShadow" defaultTo false
-  val FORCE_LOAD_CLOCK_AND_CALENDAR = "forceLoadClockAndCalendar" defaultTo true
-  val CLOCK_USE_FALLBACK_MASK = "clockUseFallbackMask" defaultTo false
-  val DISABLE_CLOCK_SECONDS = "disableClockSeconds" defaultTo true
-  val FORCE_ACTIVITY_ICON_FOR_TASK = "forceActivityIconForTask" defaultTo false
-  val RELOAD_ICON_ON_THEME_CHANGE = "reloadIconOnThemeChange" defaultTo false
 
   // Samsung fork
   val SAMSUNG_NO_ICON_TRAY = "samsungNoIconTray" defaultTo true
+  val SAMSUNG_HOME = "samsungHome" defaultTo true
+  val SAMSUNG_LIVE_ICONS = "samsungLiveIcons" defaultTo true
   val SAMSUNG_NOTIFICATION_ICON = "samsungNotificationIcon" defaultTo true
   val SAMSUNG_NOTIFICATION_FALLBACK = "samsungNotificationFallback" defaultTo true
 }

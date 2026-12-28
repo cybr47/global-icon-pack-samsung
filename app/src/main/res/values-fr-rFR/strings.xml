@@ -36,15 +36,9 @@
     <string name="iconPack_iconPackShape">Forme</string>
     <string name="iconPack_iconPackShape_customize">Personnaliser</string>
     <string name="iconPack_iconPackEnableUpon">Activer l\'avant-plan</string>
-    <string name="pixel_settings">Pixel</string>
-    <string name="pixel_pixelLauncherPackage">Nom du package du lanceur</string>
-    <string name="pixel_pixelLauncherPackage_summary">Utilisé pour identifier un lanceur basé sur le lanceur 3, mais les fonctionnalités ci-dessous ne sont pas garanties.</string>
-    <string name="pixel_noShadow">Retirer l\'ombre en dessous</string>
-    <string name="pixel_forceLoadClockAndCalendar">Forcer le chargement de l\'horloge et de l\'icône du calendrier</string>
-    <string name="pixel_forceActivityIconForTask">Forcer le chargement de l\'icône d\'activité pour la tâche</string>
-    <string name="pixel_forceActivityIconForTask_summary">Certaines applications définissent une icône de tâche en cours d\'exécution. Forcer le chargement de l\'icône d\'activité quoi qu\'il arrive.</string>
+    <string name="samsung_noShadow">Retirer l\'ombre en dessous</string>
     <string name="mainMenu_restartSystemUI">Redémarrez SystemUI</string>
-    <string name="mainMenu_restartLauncher">Vider la base de données &amp; Redémarrer le lanceur de pixels</string>
+    <string name="mainMenu_restartLauncher">Vider la base de données &amp; Redémarrer One UI Home</string>
     <string name="mainMenu_openCrowdin">Contribuer à la traduction</string>
     <string name="mainMenu_openGithub">GitHub</string>
     <string name="mainMenu_buyMeACoffee">Offrez-moi un café</string>

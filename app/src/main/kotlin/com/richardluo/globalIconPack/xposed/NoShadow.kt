@@ -19,10 +19,6 @@ import io.github.libxposed.api.XposedModuleInterface
 class NoShadow : Hook {
 
   context(xposed: XposedInterface)
-  override fun onHookPixelLauncher(param: XposedModuleInterface.PackageReadyParam) =
-    removeIconShadow(param)
-
-  context(xposed: XposedInterface)
   override fun onHookSystemUI(param: XposedModuleInterface.PackageReadyParam) {
     // Remove bubble shadow
     classOf("com.android.wm.shell.bubbles.BadgedImageView", param)

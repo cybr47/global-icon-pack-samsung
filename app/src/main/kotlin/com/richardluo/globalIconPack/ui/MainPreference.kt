@@ -27,13 +27,10 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Help
 import androidx.compose.material.icons.automirrored.outlined.Shortcut
-import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Backpack
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ColorLens
@@ -41,14 +38,13 @@ import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.CropOriginal
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FlipToFront
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.KeyOff
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Merge
-import androidx.compose.material.icons.outlined.ModeNight
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.PhotoSizeSelectSmall
-import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.SettingsRemote
 import androidx.compose.material.icons.outlined.ShapeLine
@@ -89,8 +85,6 @@ import com.richardluo.globalIconPack.Pref
 import com.richardluo.globalIconPack.R
 import com.richardluo.globalIconPack.get
 import com.richardluo.globalIconPack.ui.components.ClearIconButton
-import com.richardluo.globalIconPack.ui.components.IconButtonStyle
-import com.richardluo.globalIconPack.ui.components.IconButtonWithTooltip
 import com.richardluo.globalIconPack.ui.components.IconPackItem
 import com.richardluo.globalIconPack.ui.components.ListItem
 import com.richardluo.globalIconPack.ui.components.ListItemPos
@@ -537,101 +531,43 @@ object MainPreference {
   }
 
   @Composable
-  fun Pixel(modifier: Modifier = Modifier, contentPadding: PaddingValues = PaddingValues(0.dp)) {
-    LazyColumn(modifier = modifier, contentPadding = contentPadding) {
-      dialogPreference(
-        modifier = { Modifier.topPreference(it) },
-        icon = { Icon(Icons.Outlined.Apps, Pref.PIXEL_LAUNCHER_PACKAGE.key) },
-        key = Pref.PIXEL_LAUNCHER_PACKAGE.key,
-        defaultValue = Pref.PIXEL_LAUNCHER_PACKAGE.def,
-        title = { TwoLineText(stringResource(R.string.pixel_pixelLauncherPackage)) },
-        summary = {
-          TwoLineText(
-            if (it == Pref.PIXEL_LAUNCHER_PACKAGE.def)
-              stringResource(R.string.pixel_pixelLauncherPackage_summary)
-            else it
-          )
-        },
-      ) { state, dismiss ->
-        TextFieldDialogContent(
-          initValue = state.value,
-          lineLimits = TextFieldLineLimits.MultiLine(2),
-          onCancel = dismiss,
-          trailingIcon = {
-            IconButtonWithTooltip(Icons.Outlined.Restore, "Restore", IconButtonStyle.None) {
-              it.setTextAndPlaceCursorAtEnd(Pref.PIXEL_LAUNCHER_PACKAGE.def)
-            }
-          },
-        ) {
-          state.value = it.toString()
-          dismiss()
-        }
-      }
-      mySwitchPreference(
-        modifier = { Modifier.bottomPreference(it) },
-        icon = {},
-        key = Pref.NO_SHADOW.key,
-        defaultValue = Pref.NO_SHADOW.def,
-        title = { TwoLineText(stringResource(R.string.pixel_noShadow)) },
-        summary = { TwoLineText(stringResource(R.string.pixel_noShadow_summary)) },
-      )
-      spacer()
-      mySwitchPreference(
-        modifier = { Modifier.topPreference(it) },
-        icon = { Icon(Icons.Outlined.CalendarMonth, Pref.FORCE_LOAD_CLOCK_AND_CALENDAR.key) },
-        key = Pref.FORCE_LOAD_CLOCK_AND_CALENDAR.key,
-        defaultValue = Pref.FORCE_LOAD_CLOCK_AND_CALENDAR.def,
-        title = { TwoLineText(stringResource(R.string.pixel_forceLoadClockAndCalendar)) },
-      )
-      mySwitchPreference(
-        modifier = { Modifier.middlePreference(it) },
-        icon = {},
-        enabled = { it.get(Pref.FORCE_LOAD_CLOCK_AND_CALENDAR) },
-        key = Pref.CLOCK_USE_FALLBACK_MASK.key,
-        defaultValue = Pref.CLOCK_USE_FALLBACK_MASK.def,
-        title = { TwoLineText(stringResource(R.string.pixel_clockUseFallbackMask)) },
-      )
-      mySwitchPreference(
-        modifier = { Modifier.bottomPreference(it) },
-        icon = {},
-        enabled = { it.get(Pref.FORCE_LOAD_CLOCK_AND_CALENDAR) },
-        key = Pref.DISABLE_CLOCK_SECONDS.key,
-        defaultValue = Pref.DISABLE_CLOCK_SECONDS.def,
-        title = { TwoLineText(stringResource(R.string.pixel_disableClockSeconds)) },
-      )
-      spacer()
-      mySwitchPreference(
-        modifier = { Modifier.singlePreference(it) },
-        icon = {},
-        key = Pref.FORCE_ACTIVITY_ICON_FOR_TASK.key,
-        defaultValue = Pref.FORCE_ACTIVITY_ICON_FOR_TASK.def,
-        title = { TwoLineText(stringResource(R.string.pixel_forceActivityIconForTask)) },
-        summary = { TwoLineText(stringResource(R.string.pixel_forceActivityIconForTask_summary)) },
-      )
-      spacer()
-      mySwitchPreference(
-        modifier = { Modifier.singlePreference(it) },
-        icon = { Icon(Icons.Outlined.ModeNight, Pref.RELOAD_ICON_ON_THEME_CHANGE.key) },
-        key = Pref.RELOAD_ICON_ON_THEME_CHANGE.key,
-        defaultValue = Pref.RELOAD_ICON_ON_THEME_CHANGE.def,
-        title = { TwoLineText(stringResource(R.string.pixel_reloadIconOnThemeChange)) },
-        summary = { TwoLineText(stringResource(R.string.pixel_reloadIconOnThemeChange_summary)) },
-      )
-    }
-  }
-
-  @Composable
   fun Samsung(modifier: Modifier = Modifier, contentPadding: PaddingValues = PaddingValues(0.dp)) {
     val context = LocalContext.current
 
     LazyColumn(modifier = modifier, contentPadding = contentPadding) {
       mySwitchPreference(
-        modifier = { Modifier.singlePreference(it) },
+        modifier = { Modifier.topPreference(it) },
         icon = { Icon(Icons.Outlined.CropOriginal, Pref.SAMSUNG_NO_ICON_TRAY.key) },
         key = Pref.SAMSUNG_NO_ICON_TRAY.key,
         defaultValue = Pref.SAMSUNG_NO_ICON_TRAY.def,
         title = { TwoLineText(stringResource(R.string.samsung_noIconTray)) },
         summary = { Text(stringResource(R.string.samsung_noIconTray_summary)) },
+      )
+      mySwitchPreference(
+        modifier = { Modifier.bottomPreference(it) },
+        icon = {},
+        key = Pref.NO_SHADOW.key,
+        defaultValue = Pref.NO_SHADOW.def,
+        title = { TwoLineText(stringResource(R.string.samsung_noShadow)) },
+        summary = { Text(stringResource(R.string.samsung_noShadow_summary)) },
+      )
+      spacer()
+      mySwitchPreference(
+        modifier = { Modifier.topPreference(it) },
+        icon = { Icon(Icons.Outlined.Home, Pref.SAMSUNG_HOME.key) },
+        key = Pref.SAMSUNG_HOME.key,
+        defaultValue = Pref.SAMSUNG_HOME.def,
+        title = { TwoLineText(stringResource(R.string.samsung_home)) },
+        summary = { Text(stringResource(R.string.samsung_home_summary)) },
+      )
+      mySwitchPreference(
+        modifier = { Modifier.bottomPreference(it) },
+        icon = { Icon(Icons.Outlined.CalendarMonth, Pref.SAMSUNG_LIVE_ICONS.key) },
+        enabled = { it.get(Pref.SAMSUNG_HOME) && it.get(Pref.SAMSUNG_NO_ICON_TRAY) },
+        key = Pref.SAMSUNG_LIVE_ICONS.key,
+        defaultValue = Pref.SAMSUNG_LIVE_ICONS.def,
+        title = { TwoLineText(stringResource(R.string.samsung_liveIcons)) },
+        summary = { Text(stringResource(R.string.samsung_liveIcons_summary)) },
       )
       spacer()
       mySwitchPreference(
@@ -739,8 +675,8 @@ private fun IconPackPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun PixelPreview() {
+private fun SamsungPreview() {
   SampleTheme {
-    ProvideMyPreferenceTheme { ProvidePreferenceLocals { MainPreference.Pixel() } }
+    ProvideMyPreferenceTheme { ProvidePreferenceLocals { MainPreference.Samsung() } }
   }
 }

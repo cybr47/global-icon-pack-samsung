@@ -1,10 +1,12 @@
-com.android.settings
-com.google.android.settings.intelligence
-com.google.android.apps.nexuslauncher
-com.android.launcher3
+com.sec.android.app.launcher
 com.android.systemui
+com.android.settings
+com.android.settings.intelligence
 com.android.intentresolver
 com.android.permissioncontroller
+com.google.android.permissioncontroller
+com.samsung.android.lool
+com.samsung.android.forest
+com.samsung.android.app.galaxyfinder
 android
 system
-com.google.android.apps.wellbeing

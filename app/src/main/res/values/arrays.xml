@@ -1,20 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="xposedscope">
-        <item>com.android.settings</item>
-        <item>com.google.android.settings.intelligence</item>
-        <item>com.google.android.apps.nexuslauncher</item>
-        <item>com.android.launcher3</item>
-        <!-- splash screen -->
+        <!-- One UI Home, Recents, edge panels -->
+        <item>com.sec.android.app.launcher</item>
+        <!-- notifications, splash screen -->
         <item>com.android.systemui</item>
-        <!-- share menu -->
+        <item>com.android.settings</item>
+        <!-- search in Settings -->
+        <item>com.android.settings.intelligence</item>
+        <!-- share sheet -->
         <item>com.android.intentresolver</item>
-        <!-- permission controller -->
+        <!-- permission dialogs -->
         <item>com.android.permissioncontroller</item>
-        <!-- open with menu -->
-        <!--should be android but xposed api messed up-->
+        <item>com.google.android.permissioncontroller</item>
+        <!-- Device care -->
+        <item>com.samsung.android.lool</item>
+        <!-- Digital Wellbeing -->
+        <item>com.samsung.android.forest</item>
+        <!-- Finder -->
+        <item>com.samsung.android.app.galaxyfinder</item>
+        <!-- open with menu
+             should be android but xposed api messed up -->
         <item>system</item>
-        <!-- wellbeing -->
-        <item>com.google.android.apps.wellbeing</item>
     </string-array>
 </resources>

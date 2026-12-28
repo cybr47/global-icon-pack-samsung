@@ -29,7 +29,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Backpack
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.FilledTonalToggleButton
@@ -205,10 +204,7 @@ class MainActivity : ComponentActivity() {
         Page(getString(R.string.iconPack_settings), Icons.Outlined.Backpack) {
           MainPreference.IconPack(contentPadding = it)
         },
-        Page(getString(R.string.pixel_settings), Icons.Outlined.PhoneAndroid) {
-          MainPreference.Pixel(contentPadding = it)
-        },
-        Page(getString(R.string.samsung_settings), Icons.Outlined.Notifications) {
+        Page(getString(R.string.samsung_settings), Icons.Outlined.PhoneAndroid) {
           MainPreference.Samsung(contentPadding = it)
         },
       )
@@ -312,7 +308,7 @@ class MainActivity : ComponentActivity() {
               FilledTonalToggleButton(
                 checked,
                 { coroutineScope.launch { pagerState.animateScrollToPage(i) } },
-                modifier = Modifier.padding(horizontal = 3.dp),
+                modifier = Modifier.padding(horizontal = 6.dp),
               ) {
                 Icon(page.icon, contentDescription = page.name)
                 AnimatedVisibility(

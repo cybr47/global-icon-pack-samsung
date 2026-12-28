@@ -24,18 +24,20 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
-import com.richardluo.globalIconPack.Pref
+import com.richardluo.globalIconPack.ONE_UI_HOME_PACKAGE
 import com.richardluo.globalIconPack.R
-import com.richardluo.globalIconPack.get
 import com.richardluo.globalIconPack.ui.components.CustomSnackbarVisuals
 import com.richardluo.globalIconPack.ui.components.IconButtonWithTooltip
 import com.richardluo.globalIconPack.ui.components.MyDropdownMenu
 import com.richardluo.globalIconPack.ui.components.SnackbarType
 import com.richardluo.globalIconPack.utils.Logger.TAG
-import com.richardluo.globalIconPack.utils.WorldPreference
 import com.richardluo.globalIconPack.utils.msg
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.launch
+
+// Have their own menu item, or are the system itself
+private val restartedSeparately =
+  setOf(ONE_UI_HOME_PACKAGE, "com.android.systemui", "android", "system")
 
 @Composable
 fun MainDropdownMenu(snackbarState: SnackbarHostState) {
@@ -90,8 +92,17 @@ fun MainDropdownMenu(snackbarState: SnackbarHostState) {
       leadingIcon = {},
       text = { Text(stringResource(R.string.mainMenu_restartLauncher)) },
       onClick = {
-        val launcher = WorldPreference.getInApp().get(Pref.PIXEL_LAUNCHER_PACKAGE)
-        runCommand("rm -f /data/data/$launcher/databases/app_icons.db && am force-stop $launcher")
+        // Only the saved icons. The home screen layout is in other databases of the same folder.
+        val files =
+          listOf("Icon.db", "FolderIcon.db").flatMap { db ->
+            listOf("", "-wal", "-shm", "-journal").map {
+              "/data/data/$ONE_UI_HOME_PACKAGE/databases/$db$it"
+            }
+          }
+        runCommand(
+          "rm -f ${files.joinToString(" ")}",
+          "am force-stop $ONE_UI_HOME_PACKAGE",
+        )
       },
     )
     DropdownMenuItem(
@@ -99,10 +110,11 @@ fun MainDropdownMenu(snackbarState: SnackbarHostState) {
       text = { Text(stringResource(R.string.mainMenu_restartOthers)) },
       onClick = {
         runCommand(
-          "am force-stop com.android.settings",
-          "am force-stop com.google.android.settings.intelligence",
-          "am force-stop com.android.intentresolver",
-          "am force-stop com.android.permissioncontroller",
+          *res
+            .getStringArray(R.array.xposedscope)
+            .filterNot { it in restartedSeparately }
+            .map { "am force-stop $it" }
+            .toTypedArray()
         )
       },
     )

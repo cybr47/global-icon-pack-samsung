@@ -9,6 +9,49 @@
 > * Share mode needs the [GIP_FIX.zip](GIP_FIX.zip) of this fork. It replaces the original one.
 > * License: GPL-3.0, same as the original.
 
+## Setup on One UI
+Made for One UI 9 (Android 17), using the firmware of the Galaxy S25. You need KernelSU, Magisk or APatch with Zygisk and LSPosed.
+
+1. Uninstall or disable the original Global Icon Pack.
+2. Flash [GIP_FIX.zip](GIP_FIX.zip) in your root manager and install the APK.
+3. Enable the module in LSPosed and select the recommended apps below.
+4. Reboot once.
+5. Open the app, grant root, keep **share mode** and choose an icon pack.
+6. Open the three dot menu and tap **Restart SystemUI**, **Clear Icon Cache & Restart One UI Home** and **Restart Others**.
+
+### Which apps to select in LSPosed, and why
+| App | Package | What it changes |
+| --- | --- | --- |
+| One UI Home | `com.sec.android.app.launcher` | Home screen, apps screen, folders, Recents, taskbar, edge panels |
+| System UI | `com.android.systemui` | Notifications, splash screens |
+| Settings | `com.android.settings` | App list, app info, app notifications |
+| Settings suggestions | `com.android.settings.intelligence` | Search in Settings |
+| Share sheet | `com.android.intentresolver` | Share menu |
+| Permission controller | `com.google.android.permissioncontroller` or `com.android.permissioncontroller` | Permission dialogs and permission manager |
+| Device care | `com.samsung.android.lool` | Battery and storage lists |
+| Digital Wellbeing | `com.samsung.android.forest` | Screen time lists |
+| Finder | `com.samsung.android.app.galaxyfinder` | Search results |
+| System framework | `android` / `system` | "Open with" menu, access to the icon pack from every app |
+
+One UI Home, System UI and Settings were adapted using their actual code. The rest relies on the general hooks and may need reports from users. LSPosed only lists what is installed. Any other app that shows icons, such as My Files, can be selected as well.
+
+### The Samsung page
+* **Remove icon tray**: shows pack icons as they are, without the One UI tray, Theme Park icons or palette colours. It works in every selected app. Apps the pack does not cover keep what One UI gives them.
+* **Remove shadow underneath**: from the original, for bubbles and some lists in Settings.
+* **Use the icon pack in One UI Home**: turn it off to leave the home screen to Theme Park.
+* **Live clock and calendar**: shows the time on the Samsung Clock icon and the day on calendar icons. The pack has to support it.
+* **Pack icons for system notifications**, **Use the "android" icon as fallback**, **Choose icons for system packages**: for notifications from USB, Shell, LSPosed and similar.
+
+### Good to know
+* One UI Home saves every icon it draws. After changing the icon pack or an icon variant, always use **Clear Icon Cache & Restart One UI Home**. It deletes `Icon.db` and `FolderIcon.db` only, never the home screen layout.
+* When you stop using the module, clear the icon cache too. Otherwise the pack icons stay until the apps are updated.
+* The clock icon moves once a minute, like the stock one, and has no second hand. Other clock apps show a fixed time.
+* Theme Park and the pack can be used together: the pack wins for apps it covers, Theme Park keeps the rest.
+* Good Lock modules and widgets draw their own icons. Select the module in LSPosed if you want to try it, but nothing was adapted for them.
+* If something goes wrong, disable the module in LSPosed and reboot. Then clear the icon cache of One UI Home with `su -c 'rm -f /data/data/com.sec.android.app.launcher/databases/Icon.db* /data/data/com.sec.android.app.launcher/databases/FolderIcon.db*; am force-stop com.sec.android.app.launcher'`.
+
+---
+
 The rest of this page is the original README. Its download links are for the original app.
 
 An Xposed module for applying icon packs globally
@@ -34,16 +77,14 @@ This module is designed to extend the icon packs throughout the entire system.
 ## Requirements
 * LSPosed
 * Android 8.1+ (I tested on Android 14, 15. @Mickmick21 tested on Android 10, 12L. @kaislate tested on Android 13.)
-* Some features require AOSP-like OS
 
 ## Installation
 1. Install the apk. 
 2. Select apps in lsposed. It should work for most apps/launchers, depending on the api they use.
 3. Grant root permission to GIP.
 4. Open Global Icon Pack, choose an icon pack.
-5. If you are using a launcher other than pixel launcher, change the launcher package name on the third page.
-6. Open the three dot menu, click each of `Restart xxx`.
-7. If you are using share mode with SELinux enabled, you will most likely need to flash [GIP_FIX.zip](GIP_FIX.zip) to ensure SELinux permissions work properly.
+5. Open the three dot menu, click each of `Restart xxx`.
+6. If you are using share mode with SELinux enabled, you will most likely need to flash [GIP_FIX.zip](GIP_FIX.zip) to ensure SELinux permissions work properly.
 
 ## Notes
 ### Modes
@@ -55,10 +96,6 @@ This module is designed to extend the icon packs throughout the entire system.
 * You can long press icon in icon chooser bottom sheet to try as calendar icon.
 * In icon variant, the option `Modified` indicates that you have made changes to the icon variants. If enabled, when the icon pack updates, it will only add new icons instead of replacing all icons. Note that this could cause issues if any icon entry is missing in the new version!
 * You can hook system framework to bypass the query package permission check (for the target app to access the icon pack app), access shortcuts in icon variants and access apps from other users in icon variants.
-### Launcher 3
-* If you are using a different launcher3 based launcher, please input its package name into the launcher package name in pixel settings. If it is not launcher3 based, some functions may not work.
-* Recent screen will use your default launcher unless you use quickswitch, so you will need to select pixel launcher for that to work.
-* Pixel launcher saves its icon database in `/data/data/com.google.android.apps.nexuslauncher/databases/app_icons.db`.
 ### For icon pack developers
 * You can create a shortcut record by appending `@` to the end of package name, and shortcut id as classname.
 
