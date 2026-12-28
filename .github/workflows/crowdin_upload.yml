@@ -9,6 +9,7 @@ on:
 
 jobs:
   upload:
+    if: github.repository == 'RichardLuo0/global-icon-pack-android'
     runs-on: ubuntu-latest
 
     steps:

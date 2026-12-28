@@ -7,8 +7,28 @@ on:
       - version.properties
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
+  # An unsigned APK can't be installed, so there is nothing to release without the key
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      signed: ${{ steps.key.outputs.signed }}
+    steps:
+      - id: key
+        env:
+          SIGNED: ${{ secrets.KEYSTORE != '' }}
+        run: |
+          echo "signed=$SIGNED" >> "$GITHUB_OUTPUT"
+          if [ "$SIGNED" != true ]; then
+            echo "::warning::Release skipped. Add the secrets KEYSTORE, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD"
+          fi
+
   build:
+    needs: check
+    if: needs.check.outputs.signed == 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -26,14 +46,19 @@ jobs:
           fastlaneDir: ./metadata
 
       - name: Write sign info
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ ! -z "${{ secrets.KEYSTORE }}" ]; then
-            echo storePassword='${{ secrets.KEYSTORE_PASSWORD }}' >> keystore.properties
-            echo keyAlias='${{ secrets.KEY_ALIAS }}' >> keystore.properties
-            echo keyPassword='${{ secrets.KEY_PASSWORD }}' >> keystore.properties
-            echo storeFile='${{ github.workspace }}/key.jks' >> keystore.properties
-            echo ${{ secrets.KEYSTORE }} | base64 --decode > ${{ github.workspace }}/key.jks
-          fi
+          {
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+            echo "storeFile=$GITHUB_WORKSPACE/key.jks"
+          } > keystore.properties
+          echo "$KEYSTORE" | base64 --decode > key.jks
 
       - name: Build with Gradle
         run: chmod +x gradlew && ./gradlew assembleRelease

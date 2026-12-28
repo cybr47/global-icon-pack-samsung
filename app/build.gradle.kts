@@ -38,10 +38,12 @@ extensions.configure<ApplicationExtension> {
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
+  // Only needed to sign the release build
+  val keystoreFile = rootProject.file("keystore.properties")
   val keystoreProps =
-    Properties().apply { load(FileInputStream("${project.rootDir}/keystore.properties")) }
+    Properties().apply { if (keystoreFile.exists()) keystoreFile.inputStream().use { load(it) } }
   signingConfigs {
-    create("release") {
+    if (keystoreFile.exists()) create("release") {
       keyAlias = keystoreProps["keyAlias"].toString()
       keyPassword = keystoreProps["keyPassword"].toString()
       storeFile = file(keystoreProps["storeFile"].toString())
@@ -54,7 +56,7 @@ extensions.configure<ApplicationExtension> {
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      signingConfig = signingConfigs.getByName("release")
+      signingConfig = signingConfigs.findByName("release")
     }
     create("debugApp") {
       isDebuggable = true

@@ -95,7 +95,10 @@ on top. The switch "Use the icon pack in One UI Home" leaves the process alone c
 * Force activity icon for task. One UI Recents does not use the icon an app sets for its task.
 
 ## Project
-* The release workflow no longer publishes to the original module's LSPosed repository.
+* The release workflow no longer publishes to the original module's LSPosed repository. It is skipped
+  while the repository has no signing key.
+* Debug builds don't need `keystore.properties`.
+* The Crowdin workflows only run in the original repository, the translations belong to it.
 
 ## Not verified on the reference firmware
 The share sheet, permission dialogs, Device care, Digital Wellbeing, Finder and Settings search use
