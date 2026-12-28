@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.richardluo.globalIconPack.MyApplication
+import com.richardluo.globalIconPack.SHAPE_ONLY_PACK
 import com.richardluo.globalIconPack.iconPack.model.CalendarIconEntry
 import com.richardluo.globalIconPack.ui.components.ImageHolder
 import com.richardluo.globalIconPack.ui.model.CompInfo
@@ -94,13 +95,23 @@ class IconChooserVM(savedStateHandle: SavedStateHandle) : ViewModel() {
       override suspend fun loadImage(): ImageBitmap = iconCache.loadPackIcon(icon.entry, icon.pack)
     }
 
+  // The pack to start with in shape only mode
+  private var lastPack: IconPack? = null
+
   fun setPack(pack: String) {
-    this.iconPack = iconPackCache[pack]
+    this.iconPack = iconPackCache[pack].also { lastPack = it }
   }
 
-  fun open(compInfo: CompInfo, iconPack: IconPack, suggestHint: String? = null) {
+  /** @param entryPack where the current icon comes from */
+  fun open(
+    compInfo: CompInfo,
+    iconPack: IconPack,
+    suggestHint: String? = null,
+    entryPack: IconPack? = null,
+  ) {
     this.compInfo = compInfo
-    this.iconPack = iconPack
+    this.iconPack =
+      if (iconPack.pack == SHAPE_ONLY_PACK) entryPack ?: lastPack ?: iconPack else iconPack
     this.suggestHint = suggestHint.orEmpty()
     variantSheet = true
   }

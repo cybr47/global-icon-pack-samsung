@@ -13,6 +13,8 @@ class IconFallback(
   val backAsAdaptiveBack: Boolean,
   val nonAdaptiveScale: Float,
   val convertToAdaptive: Boolean,
+  /** A shape was chosen, so the system must not cut adaptive icons to its own shape first. */
+  val replaceSystemMask: Boolean,
 ) {
   constructor(
     fs: FallbackSettings,
@@ -29,6 +31,7 @@ class IconFallback(
     config.backAsAdaptiveBack,
     config.nonAdaptiveScale,
     config.convertToAdaptive,
+    config.shape != null,
   )
 
   fun isEmpty() =
@@ -55,5 +58,6 @@ fun IconFallback?.withConfig(config: IconPackConfig) =
       config.backAsAdaptiveBack,
       config.nonAdaptiveScale,
       config.convertToAdaptive,
+      config.shape != null,
     )
   else null

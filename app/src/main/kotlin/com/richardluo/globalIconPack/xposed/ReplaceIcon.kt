@@ -27,6 +27,7 @@ import com.richardluo.globalIconPack.reflect.ApplicationPackageManager
 import com.richardluo.globalIconPack.reflect.Resources.getDrawableForDensityM
 import com.richardluo.globalIconPack.utils.HookBuilder
 import com.richardluo.globalIconPack.utils.Logger.logD
+import com.richardluo.globalIconPack.utils.Logger.logE
 import com.richardluo.globalIconPack.utils.MonochromeDrawable
 import com.richardluo.globalIconPack.utils.allConstructors
 import com.richardluo.globalIconPack.utils.allMethods
@@ -34,6 +35,7 @@ import com.richardluo.globalIconPack.utils.asType
 import com.richardluo.globalIconPack.utils.classOf
 import com.richardluo.globalIconPack.utils.field
 import com.richardluo.globalIconPack.utils.getAs
+import com.richardluo.globalIconPack.utils.getOrNull
 import com.richardluo.globalIconPack.utils.highByte
 import com.richardluo.globalIconPack.utils.hook
 import com.richardluo.globalIconPack.utils.hookCompat
@@ -83,7 +85,9 @@ class ReplaceIcon(
             when (resId.highByte()) {
               IN_SC -> {
                 val density = densityIndex?.let { args[it] as? Int } ?: 0
-                getSC()?.getIcon(resId.withHighByte(SC_DEFAULT), density)
+                // The icon pack may be gone or not visible to this app
+                runCatching { getSC()?.getIcon(resId.withHighByte(SC_DEFAULT), density) }
+                  .getOrNull { logE(it) }
               }
               NOT_IN_SC -> {
                 args[resIdIndex] = resId.withHighByte(ANDROID_DEFAULT)

@@ -136,7 +136,7 @@ fun AppIconListPage(iconsHolder: IconsHolder, appIcon: AppCompIcon) {
 
   fun openChooser(compIcon: AnyCompIcon) {
     val (info, entry) = compIcon
-    iconChooser.open(info, iconsHolder.currentIconPack ?: return, entry?.entry?.name)
+    iconChooser.open(info, iconsHolder.currentIconPack ?: return, entry?.entry?.name, entry?.pack)
   }
 
   val info = appIcon.info

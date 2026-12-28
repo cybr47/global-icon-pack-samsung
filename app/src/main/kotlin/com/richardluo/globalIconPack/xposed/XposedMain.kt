@@ -38,7 +38,7 @@ class XposedMain : XposedModule() {
         ),
         NoForceShape(true),
         if (pref.get(Pref.NO_SHADOW)) NoShadow() else null,
-        if (pref.get(Pref.SAMSUNG_NO_ICON_TRAY))
+        if (pref.get(Pref.SAMSUNG_NO_ICON_TRAY) || pref.get(Pref.SHAPE_ONLY))
           SamsungNoIconTray(pref.get(Pref.SAMSUNG_LIVE_ICONS))
         else null,
         SamsungHome(pref.get(Pref.SAMSUNG_LIVE_ICONS)),

@@ -6,6 +6,7 @@ import android.content.res.Configuration
 import com.richardluo.globalIconPack.MODE_PROVIDER
 import com.richardluo.globalIconPack.MODE_SHARE
 import com.richardluo.globalIconPack.Pref
+import com.richardluo.globalIconPack.activePack
 import com.richardluo.globalIconPack.get
 import com.richardluo.globalIconPack.iconPack.model.IconPackConfig
 import com.richardluo.globalIconPack.iconPack.source.BootNotCompleted
@@ -75,17 +76,24 @@ context(xposed: XposedInterface)
 private fun initSC() {
   val context = ActivityThread.currentApplication() ?: error("Application is not available")
   val pref = WorldPreference.get()
-  val pack = pref.get(Pref.ICON_PACK)
+  val pack = pref.activePack()
   val config = IconPackConfig(pref)
   sc =
     if (pack.isEmpty()) {
       log("No icon pack is set")
       EmptySource()
     } else
-      when (pref.get(Pref.MODE)) {
-        MODE_SHARE -> ShareSource(context, xposed, pack, config)
-        MODE_PROVIDER -> RemoteSource(context, xposed, pack, config)
-        else -> LocalSource(context, xposed, pack, config)
+      try {
+        when (pref.get(Pref.MODE)) {
+          MODE_SHARE -> ShareSource(context, xposed, pack, config)
+          MODE_PROVIDER -> RemoteSource(context, xposed, pack, config)
+          else -> LocalSource(context, xposed, pack, config)
+        }
+      } catch (e: Exception) {
+        if (!config.shapeOnly || e is BootNotCompleted || e is ProviderNotReady) throw e
+        // The database is only needed for icons picked for single apps
+        logE(e)
+        LocalSource(context, xposed, pack, config)
       }
   context.registerComponentCallbacks(
     object : ComponentCallbacks {

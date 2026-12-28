@@ -159,8 +159,15 @@ class ClockIconEntry(override val name: String, private val metadata: ClockMetad
 
   // Same levels as ClockDrawableWrapper in AOSP
   override fun setTimeToNow(icon: Drawable) {
-    var drawable: Drawable? = (icon as? AdaptiveIconDrawable)?.foreground ?: icon
-    while (drawable is DrawableWrapper) drawable = drawable.drawable
+    var drawable: Drawable? = icon
+    // Shaped icons are nested: adaptive > scale > shape > adaptive > layers
+    while (true)
+      drawable =
+        when (drawable) {
+          is AdaptiveIconDrawable -> drawable.foreground
+          is DrawableWrapper -> drawable.drawable
+          else -> break
+        }
     val layers = (drawable as? LayerDrawable)?.mutate() as? LayerDrawable ?: return
     fun layer(index: Int) =
       if (index in 0 until layers.numberOfLayers) layers.getDrawable(index) else null

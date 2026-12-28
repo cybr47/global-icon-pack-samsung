@@ -4,6 +4,8 @@ An Xposed module for applying icon packs globally. Unofficial Samsung One UI for
 Some launchers support icon packs, however the icons are usually inconsistent across the whole system. For example, the Settings page and the Recent Apps screen may retain the default icons.
 This module is designed to extend the icon packs throughout the entire system.
 
+It can also do without an icon pack: "Shape only" cuts the original icon of every app to one shape, with icons from any pack for single apps.
+
 ## Requirements
 * LSPosed
 * Android 8.1+ (I tested on Android 14, 15. @Mickmick21 tested on Android 10, 12L.)

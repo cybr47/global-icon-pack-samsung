@@ -12,6 +12,10 @@ import com.richardluo.globalIconPack.utils.IconHelper
 import io.github.libxposed.api.XposedInterface
 
 interface Source {
+  /** Icons from an icon pack get the shape of the fallback as well, not only the generated ones. */
+  val shapeAllIcons: Boolean
+    get() = false
+
   fun updateResources()
 
   fun getId(cn: ComponentName): Int?
@@ -27,7 +31,9 @@ interface Source {
 
   context(xposed: XposedInterface)
   fun getIcon(entry: IconEntry, iconDpi: Int = 0) =
-    getIconNotAdaptive(entry, iconDpi)?.let { IconHelper.makeAdaptive(it) }
+    getIconNotAdaptive(entry, iconDpi)?.let {
+      if (shapeAllIcons) genIconFrom(it) else IconHelper.makeAdaptive(it)
+    }
 
   context(xposed: XposedInterface)
   fun getIcon(id: Int, iconDpi: Int) = getIconEntry(id)?.let { getIcon(it, iconDpi) }
@@ -55,6 +61,7 @@ fun genIconFrom(res: Resources, baseIcon: Drawable, iconFallback: IconFallback?)
       backAsAdaptiveBack,
       nonAdaptiveScale,
       convertToAdaptive,
+      replaceSystemMask,
     )
   } ?: baseIcon
 

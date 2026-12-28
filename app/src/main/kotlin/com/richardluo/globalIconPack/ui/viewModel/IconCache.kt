@@ -99,6 +99,19 @@ class IconCache(private val context: Application, factor: Int = 4) : ComponentCa
       }
     }
 
+  fun getShapedPackIcon(entry: IconEntryWithPack) =
+    bitmapCache["${entry.pack.pack}/shaped/${entry.entry.name}"]
+
+  /** The pack icon as it looks in shape only mode. */
+  suspend fun loadShapedPackIcon(entry: IconEntryWithPack, config: IconPackConfig) =
+    bitmapCache.getOrPut("${entry.pack.pack}/shaped/${entry.entry.name}", taskMap) {
+      CoroutineScope(Dispatchers.IO).async {
+        entry.pack.getIconNotAdaptive(entry.entry, 0)?.let {
+          IconPack.genIconFrom(entry.pack.res, it, null, config).toSafeBitmap().asImageBitmap()
+        } ?: emptyImageBitmap
+      }
+    }
+
   private var themeSig: ThemeSig? = currentThemeSig(context)
 
   override fun onConfigurationChanged(newConfig: Configuration) {

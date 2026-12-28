@@ -4,9 +4,12 @@ import android.graphics.drawable.Drawable
 
 class FallbackOwner(
   val config: IconPackConfig,
-  val fallbackSettings: FallbackSettings?,
+  fallbackSettings: FallbackSettings?,
   val getIcon: (String) -> Drawable?,
 ) {
+  // The shape doesn't depend on what the pack offers
+  private val fallbackSettings =
+    fallbackSettings ?: if (config.shapeOnly) FallbackSettings.EMPTY else null
   var iconFallback: IconFallback? = null
 
   init {

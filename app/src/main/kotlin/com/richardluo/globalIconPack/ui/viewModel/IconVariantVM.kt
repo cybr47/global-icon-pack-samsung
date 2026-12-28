@@ -3,12 +3,14 @@ package com.richardluo.globalIconPack.ui.viewModel
 import android.app.Application
 import android.content.ComponentName
 import android.net.Uri
+import android.util.Log
 import android.util.Xml
 import android.widget.Toast
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.viewModelScope
 import com.richardluo.globalIconPack.Pref
 import com.richardluo.globalIconPack.R
+import com.richardluo.globalIconPack.activePack
 import com.richardluo.globalIconPack.get
 import com.richardluo.globalIconPack.iconPack.IconPackDB
 import com.richardluo.globalIconPack.iconPack.IconPackDB.GetAllIconsCol
@@ -40,8 +42,10 @@ import com.richardluo.globalIconPack.utils.ContextVM
 import com.richardluo.globalIconPack.utils.ILoadable
 import com.richardluo.globalIconPack.utils.Loadable
 import com.richardluo.globalIconPack.utils.SingletonManager.get
+import com.richardluo.globalIconPack.utils.Logger.TAG
 import com.richardluo.globalIconPack.utils.WorldPreference
 import com.richardluo.globalIconPack.utils.get
+import com.richardluo.globalIconPack.utils.getOrNull
 import com.richardluo.globalIconPack.utils.ifNotEmpty
 import com.richardluo.globalIconPack.utils.map
 import com.richardluo.globalIconPack.utils.runCatchingToast
@@ -53,7 +57,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -67,7 +73,7 @@ class IconVariantVM(context: Application) :
   private val fallbackIconCache = IconCache(context)
   private val iconPackDB by get { IconPackDB(context) }
 
-  val iconPack = iconPackCache[WorldPreference.getInApp().get(Pref.ICON_PACK)]
+  val iconPack = iconPackCache[WorldPreference.getInApp().activePack()]
   val pack
     get() = iconPack.pack
 
@@ -104,6 +110,10 @@ class IconVariantVM(context: Application) :
 
   init {
     fallbackIconCache.registerClearOnThemeChange()
+    updateFlow
+      .onEach { runCatchingToast(context) { iconPackDB.syncOverridePacks(pack) } }
+      .flowOn(Dispatchers.IO)
+      .launchIn(viewModelScope)
   }
 
   override fun onCleared() {
@@ -117,8 +127,10 @@ class IconVariantVM(context: Application) :
         val entry = IconEntry.from(c.getBlob(GetIconCol.Entry))
         val pack = c.getString(GetIconCol.Pack)
         val id = c.getInt(GetIconCol.Id).takeIf { it != 0 }
-        val iconPack = if (pack.isNotEmpty()) iconPackCache[pack] else iconPack
-        iconPack.makeValidEntry(entry, id)?.let { IconEntryWithPack(it, iconPack) }
+        val iconPack =
+          if (pack.isEmpty()) iconPack
+          else runCatching { iconPackCache[pack] }.getOrNull { Log.w(TAG, "$pack is gone", it) }
+        iconPack?.makeValidEntry(entry, id)?.let { IconEntryWithPack(it, iconPack) }
       }
       .asList()
 
@@ -127,11 +139,15 @@ class IconVariantVM(context: Application) :
   override fun getImageHolder(compIcon: AnyCompIcon): ImageHolder =
     object : ImageHolder {
       override fun getImage(): ImageBitmap? =
-        if (compIcon.entry != null) iconCache.getPackIcon(compIcon.entry)
+        if (compIcon.entry != null && iconPackConfig.shapeOnly)
+          fallbackIconCache.getShapedPackIcon(compIcon.entry)
+        else if (compIcon.entry != null) iconCache.getPackIcon(compIcon.entry)
         else fallbackIconCache.getFallbackIcon(compIcon.info, iconPack)
 
       override suspend fun loadImage(): ImageBitmap =
-        if (compIcon.entry != null) iconCache.loadPackIcon(compIcon.entry)
+        if (compIcon.entry != null && iconPackConfig.shapeOnly)
+          fallbackIconCache.loadShapedPackIcon(compIcon.entry, iconPackConfig)
+        else if (compIcon.entry != null) iconCache.loadPackIcon(compIcon.entry)
         else
           fallbackIconCache.loadFallbackIcon(compIcon.info, iconFallback, iconPack, iconPackConfig)
     }

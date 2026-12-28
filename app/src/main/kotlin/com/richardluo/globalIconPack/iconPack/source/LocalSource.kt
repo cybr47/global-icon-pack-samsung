@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.res.Resources
 import android.content.res.XmlResourceParser
 import android.graphics.drawable.Drawable
+import com.richardluo.globalIconPack.SHAPE_ONLY_PACK
 import com.richardluo.globalIconPack.iconPack.model.CalendarIconEntry
 import com.richardluo.globalIconPack.iconPack.model.ClockIconEntry
 import com.richardluo.globalIconPack.iconPack.model.ClockMetadata
@@ -31,6 +32,7 @@ class LocalSource(
   config: IconPackConfig = defaultIconPackConfig,
 ) : Source, ResourceOwner(context, pack) {
   private val iconPackAsFallback = config.iconPackAsFallback
+  override val shapeAllIcons = config.shapeOnly
 
   private val indexMap = mutableMapOf<ComponentName, Int>()
   private val iconEntryList: List<IconEntry>
@@ -54,7 +56,7 @@ class LocalSource(
 
   override fun updateResources() {
     themeColorMonitor.update {
-      res = context.packageManager.getResourcesForApplication(pack)
+      res = loadResources()
       fallbackOwner.rebuild()
       logD("resource updated")
     }
@@ -113,6 +115,7 @@ private class MutableIconPackInfo : IconPackInfo {
 
 fun loadIconPack(resources: Resources, pack: String): IconPackInfo {
   val info = MutableIconPackInfo()
+  if (pack == SHAPE_ONLY_PACK) return info
   val iconEntryMap = info.iconEntryMap
   val clockIconEntryMap = info.clockIconEntryMap
 

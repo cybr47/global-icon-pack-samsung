@@ -10,6 +10,8 @@ import com.richardluo.globalIconPack.MODE_PROVIDER
 import com.richardluo.globalIconPack.MODE_SHARE
 import com.richardluo.globalIconPack.Pref
 import com.richardluo.globalIconPack.R
+import com.richardluo.globalIconPack.SHAPE_ONLY_PACK
+import com.richardluo.globalIconPack.activePack
 import com.richardluo.globalIconPack.get
 import com.richardluo.globalIconPack.iconPack.BootReceiver
 import com.richardluo.globalIconPack.iconPack.IconPackDB
@@ -67,10 +69,10 @@ class MainVM(context: Application) : ContextVM(context), ILoadable by Loadable()
 
   init {
     prefFlow
-      .distinctUntilChangedBy { Pair(it.get(Pref.MODE), it.get(Pref.ICON_PACK)) }
+      .distinctUntilChangedBy { Pair(it.get(Pref.MODE), it.activePack()) }
       .onEach { pref ->
         val mode = pref.get(Pref.MODE)
-        val pack = pref.get(Pref.ICON_PACK)
+        val pack = pref.activePack()
         runLoading {
           when (mode) {
             MODE_SHARE -> {
@@ -196,7 +198,10 @@ class MainVM(context: Application) : ContextVM(context), ILoadable by Loadable()
     runCatchingToast(context) {
       if (pack.isEmpty()) return
       iconPackCache.delete(pack)
-      iconPackDB.onIconPackChange(iconPackCache[pack], IconPackApps.get().keys)
+      // Keep the icons picked in shape only mode while an icon pack is in use
+      iconPackDB.onIconPackChange(iconPackCache[pack], IconPackApps.get().keys + SHAPE_ONLY_PACK)
+      iconPackDB.refreshOverrides(iconPackCache[pack])
+      iconPackDB.syncOverridePacks(pack)
     }
   }
 }

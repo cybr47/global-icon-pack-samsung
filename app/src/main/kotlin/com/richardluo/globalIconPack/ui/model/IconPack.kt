@@ -78,10 +78,13 @@ class IconPack(val context: Application, val pack: String) : Parcelable {
   }
 
   fun getIcon(entry: IconEntry, iconDpi: Int) =
+    getIconNotAdaptive(entry, iconDpi)?.let { IconHelper.makeAdaptive(it) }
+
+  fun getIconNotAdaptive(entry: IconEntry, iconDpi: Int) =
     when (entry) {
       is IconEntryWithId -> entry.getIcon { res.getDrawableForDensity(entry.id, iconDpi, null) }
       else -> entry.getIcon { getIcon(it, iconDpi) }
-    }?.let { IconHelper.makeAdaptive(it) }
+    }
 
   fun getIcon(name: String, iconDpi: Int = 0) =
     getDrawableId(name).takeIf { it != 0 }?.let { res.getDrawableForDensity(it, iconDpi, null) }

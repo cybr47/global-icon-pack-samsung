@@ -138,6 +138,7 @@ object IconHelper {
     backAsAdaptiveBack: Boolean,
     nonAdaptiveScale: Float,
     convertToAdaptive: Boolean,
+    replaceSystemMask: Boolean = false,
   ): Drawable =
     if (baseIcon is AdaptiveIconDrawable)
       if (scaleOnlyForeground)
@@ -150,7 +151,19 @@ object IconHelper {
         )
       else
         makeAdaptiveBack(backAsAdaptiveBack, back) {
-          CustomDrawable(scale(baseIcon, iconScale), it, upon, mask)
+          CustomDrawable(
+            scale(
+              // Otherwise the corners cut off by the system mask show up in a larger shape. A
+              // scaled down icon still needs that mask to look like an icon.
+              if (replaceSystemMask && mask != null && iconScale >= 1f)
+                UnClipAdaptiveIconDrawable(baseIcon.background, baseIcon.foreground)
+              else baseIcon,
+              iconScale,
+            ),
+            it,
+            upon,
+            mask,
+          )
         }
     else {
       val iconScale = iconScale * nonAdaptiveScale

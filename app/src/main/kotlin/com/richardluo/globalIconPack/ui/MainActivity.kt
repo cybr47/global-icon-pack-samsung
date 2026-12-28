@@ -166,6 +166,7 @@ class MainActivity : ComponentActivity() {
       prefFlow.update {
         it.toMutablePreferences().apply {
           set(Pref.ICON_PACK.key, intent.getStringExtra("packageName"))
+          set(Pref.SHAPE_ONLY.key, false)
         }
       }
       Toast.makeText(this, R.string.info_iconPackApplied, Toast.LENGTH_LONG).show()

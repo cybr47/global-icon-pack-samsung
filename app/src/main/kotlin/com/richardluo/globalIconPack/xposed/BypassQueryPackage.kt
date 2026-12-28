@@ -1,7 +1,9 @@
 package com.richardluo.globalIconPack.xposed
 
+import com.richardluo.globalIconPack.AppPref
 import com.richardluo.globalIconPack.Pref
 import com.richardluo.globalIconPack.get
+import com.richardluo.globalIconPack.utils.AppPreference
 import com.richardluo.globalIconPack.utils.WorldPreference
 import com.richardluo.globalIconPack.utils.allMethods
 import com.richardluo.globalIconPack.utils.classOf
@@ -21,7 +23,12 @@ object BypassQueryPackage {
         after {
           if (result == false) return@after
           val targetPkgSetting = args[3] ?: return@after
-          if (getPackageNameM.invoke(targetPkgSetting) == WorldPreference.get().get(Pref.ICON_PACK))
+          val target = getPackageNameM.invoke(targetPkgSetting)
+          if (
+            target == WorldPreference.get().get(Pref.ICON_PACK) ||
+              // Icons can be picked from other packs for single apps
+              target in AppPreference.get().get(AppPref.OVERRIDE_PACKS)
+          )
             result = false
         }
       }

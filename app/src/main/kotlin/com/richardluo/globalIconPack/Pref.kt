@@ -19,6 +19,8 @@ object Pref {
   val MODE = "mode" defaultTo MODE_LOCAL
   val ICON_PACK = "iconPack" defaultTo ""
   val ICON_PACK_AS_FALLBACK = "iconPackAsFallback" defaultTo true
+  // Samsung fork: no icon pack, only cut the stock icons to a shape
+  val SHAPE_ONLY = "shapeOnly" defaultTo false
   val SHORTCUT = "shortcut" defaultTo true
   val FORCE_MONOCHROME = "forceMonochrome" defaultTo false
 
@@ -47,6 +49,8 @@ object AppPref {
   val NEED_SETUP = "needSetup" defaultTo true
   val PATH = "PATH" defaultTo "iconPack.db"
   val LOCK_SETTINGS = "lockSettings" defaultTo false
+  // Other icon packs that icons were picked from, see IconPackDB.syncOverridePacks()
+  val OVERRIDE_PACKS = "overridePacks" defaultTo emptySet<String>()
 }
 
 fun SharedPreferences.get(pair: PrefEntry<String>) = getString(pair.key, pair.def) as String
@@ -55,4 +59,19 @@ fun SharedPreferences.get(pair: PrefEntry<Boolean>) = getBoolean(pair.key, pair.
 
 fun SharedPreferences.get(pair: PrefEntry<Float>) = getFloat(pair.key, pair.def)
 
+@JvmName("getStringSetPref")
+fun SharedPreferences.get(pair: PrefEntry<Set<String>>): Set<String> =
+  getStringSet(pair.key, pair.def) ?: pair.def
+
 fun <T> Preferences.get(pair: PrefEntry<T>) = this[pair.key] ?: pair.def
+
+/**
+ * Stands in for the icon pack in shape only mode. This app has no icons to offer, so its table in the
+ * database only holds the icons picked for single apps and everything else is up to the fallback.
+ */
+const val SHAPE_ONLY_PACK = BuildConfig.APPLICATION_ID
+
+/** The icon pack in use, [SHAPE_ONLY_PACK] in shape only mode, empty if there is none. */
+fun SharedPreferences.activePack() = if (get(Pref.SHAPE_ONLY)) SHAPE_ONLY_PACK else get(Pref.ICON_PACK)
+
+fun Preferences.activePack() = if (get(Pref.SHAPE_ONLY)) SHAPE_ONLY_PACK else get(Pref.ICON_PACK)

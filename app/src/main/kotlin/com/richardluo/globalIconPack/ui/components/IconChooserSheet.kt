@@ -37,6 +37,7 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -58,6 +59,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.richardluo.globalIconPack.R
+import com.richardluo.globalIconPack.SHAPE_ONLY_PACK
 import com.richardluo.globalIconPack.ui.model.CompInfo
 import com.richardluo.globalIconPack.ui.model.OriginalIcon
 import com.richardluo.globalIconPack.ui.model.VariantIcon
@@ -93,6 +95,8 @@ fun IconChooserSheet(
   ModalBottomSheet(sheetState = sheetState, onDismissRequest = ::onDismissRequest) {
     val expandedScrollConnection = remember { ExpandedScrollConnection() }
     val packDialogState = rememberSaveable { mutableStateOf(false) }
+    // There is no icon pack to start with in shape only mode
+    LaunchedEffect(Unit) { if (vm.iconPack?.pack == SHAPE_ONLY_PACK) packDialogState.value = true }
     val optionDialogState = remember { mutableStateOf(false) }
     val selectedIcon = remember { mutableStateOf<VariantIcon?>(null) }
 

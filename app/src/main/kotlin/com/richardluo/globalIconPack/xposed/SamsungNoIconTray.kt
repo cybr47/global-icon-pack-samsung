@@ -2,6 +2,7 @@ package com.richardluo.globalIconPack.xposed
 
 import android.content.pm.ActivityInfo
 import android.content.pm.ApplicationInfo
+import android.content.pm.ComponentInfo
 import android.content.pm.LauncherActivityInfo
 import android.content.pm.PackageItemInfo
 import android.content.pm.PackageManager
@@ -10,6 +11,8 @@ import android.os.Build
 import com.richardluo.globalIconPack.ONE_UI_HOME_PACKAGE
 import com.richardluo.globalIconPack.iconPack.getSC
 import com.richardluo.globalIconPack.iconPack.model.IconEntry
+import com.richardluo.globalIconPack.iconPack.source.EmptySource
+import com.richardluo.globalIconPack.iconPack.source.Source
 import com.richardluo.globalIconPack.reflect.ActivityThread
 import com.richardluo.globalIconPack.reflect.ApplicationPackageManager
 import com.richardluo.globalIconPack.utils.Logger.logD
@@ -18,6 +21,7 @@ import com.richardluo.globalIconPack.utils.UnClipAdaptiveIconDrawable
 import com.richardluo.globalIconPack.utils.allMethods
 import com.richardluo.globalIconPack.utils.call
 import com.richardluo.globalIconPack.utils.classOf
+import com.richardluo.globalIconPack.utils.field
 import com.richardluo.globalIconPack.utils.getOrNull
 import com.richardluo.globalIconPack.utils.hookCompat
 import com.richardluo.globalIconPack.utils.isHighByte
@@ -27,13 +31,14 @@ import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModuleInterface
 
 /**
- * Samsung only: hand out pack icons as they are, without the One UI icon tray.
+ * Samsung only: hand out our icons as they are, without the One UI icon tray.
  *
  * On One UI every item icon goes through `ApplicationPackageManager.loadUnbadgedItemIcon(info,
  * appInfo, packIntoTray, mode)`. Before and after it loads the drawable, that method may replace it
  * with a Theme Park icon or a live clock/calendar icon, tint it for the colour palette, put it on
- * the squircle tray and darken it in night mode. For an icon the pack covers none of that is
- * wanted, so load the marked resource directly. Every other icon takes the original path.
+ * the squircle tray and darken it in night mode. None of that is wanted, neither for icons from the
+ * pack nor for stock icons shaped by the fallback, so load the marked resource directly. Archived
+ * apps and icons replaced by Knox still take the original path.
  *
  * All of this is framework code, so it works the same in every app the module is enabled for.
  *
@@ -42,7 +47,29 @@ import io.github.libxposed.api.XposedModuleInterface
 class SamsungNoIconTray(private val liveIcons: Boolean) : Hook {
   private companion object {
     const val CLOCK_PACKAGE = "com.sec.android.app.clockpackage"
+    // PackageManager.semGetDrawableForIconTray: tray and palette
+    const val MODE_TRAY_AND_COLOR = 48
+    const val NO_USER_ICON = -10000
   }
+
+  // All optional, without them live icons are static and Knox icons are not recognized
+  private val getLiveIconM by lazy {
+    ApplicationPackageManager.clazz?.method(
+      "getLiveIcon",
+      PackageItemInfo::class.java,
+      Int::class.javaPrimitiveType,
+      Boolean::class.javaPrimitiveType,
+    )
+  }
+  private val supportLiveIconM by lazy {
+    classOf("android.content.om.appicon.LiveIconUtils")
+      ?.method("supportLiveIcon", ApplicationInfo::class.java)
+  }
+  private val isKnoxIconM by lazy {
+    classOf("com.samsung.android.knox.SemPersonaManager")
+      ?.method("isKnoxIcon", String::class.java, String::class.java)
+  }
+  private val showUserIconF by lazy { PackageItemInfo::class.java.field("showUserIcon") }
 
   context(xposed: XposedInterface)
   override fun onHookApp(param: XposedModuleInterface.PackageReadyParam) {
@@ -62,7 +89,7 @@ class SamsungNoIconTray(private val liveIcons: Boolean) : Hook {
     loadIcon.hookCompat {
       before {
         val info = args[0] as? PackageItemInfo ?: return@before
-        loadPackIcon(thisObject as PackageManager, info, args[1] as? ApplicationInfo, 0, liveClock)
+        loadIcon(thisObject as PackageManager, info, args[1] as? ApplicationInfo, 0, liveClock)
           ?.let { result = it }
       }
     }
@@ -71,7 +98,57 @@ class SamsungNoIconTray(private val liveIcons: Boolean) : Hook {
     hookProcessedIcons(packageManager)
   }
 
-  /** The icon of [info] if the pack has one, null to let One UI do its own thing. */
+  /** The finished icon of [info], null to let One UI do its own thing. */
+  context(xposed: XposedInterface)
+  private fun loadIcon(
+    pm: PackageManager,
+    info: PackageItemInfo,
+    appInfo: ApplicationInfo?,
+    density: Int,
+    liveClock: Boolean,
+  ): Drawable? {
+    val sc = getSC() ?: return null
+    if (sc is EmptySource) return null
+    // Activities without an icon show the one of their app
+    val iconInfo =
+      if (info.icon == 0 && info is ComponentInfo) info.applicationInfo ?: return null else info
+    return if (iconInfo.icon.isHighByte(ReplaceIcon.NOT_IN_SC))
+      loadStockIcon(pm, sc, info, iconInfo, appInfo, density)
+    else loadPackIcon(pm, iconInfo, appInfo, density, liveClock)
+  }
+
+  /** The stock icon of an app the pack has no icon for, after it went through the fallback. */
+  context(xposed: XposedInterface)
+  private fun loadStockIcon(
+    pm: PackageManager,
+    sc: Source,
+    info: PackageItemInfo,
+    iconInfo: PackageItemInfo,
+    appInfo: ApplicationInfo?,
+    density: Int,
+  ): Drawable? = runCatching {
+    val packageName = info.packageName ?: return null
+    if (info.isArchivedItem() || appInfo?.isArchivedItem() == true) return null
+    if (isKnoxIconM?.call<Boolean>(null, packageName, info.name) == true) return null
+    if ((showUserIconF?.getInt(info) ?: NO_USER_ICON) != NO_USER_ICON) return null
+
+    // Samsung's clock, calendar and weather draw their current state
+    if (appInfo != null && supportLiveIconM?.call<Boolean>(null, appInfo) == true)
+      getLiveIconM?.call<Drawable>(pm, info, MODE_TRAY_AND_COLOR, false)?.let {
+        return sc.genIconFrom(it)
+      }
+
+    // Both are resolved and shaped by the hooks in ReplaceIcon
+    if (density != 0 && appInfo != null)
+      pm.getResourcesForApplication(appInfo).getDrawableForDensity(iconInfo.icon, density, null)
+    else pm.getDrawable(packageName, iconInfo.icon, appInfo)
+  }
+    .getOrNull { logE(it) }
+
+  private fun PackageItemInfo.isArchivedItem() =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM && isArchived
+
+  /** The icon of [info] if the pack has one. */
   context(xposed: XposedInterface)
   private fun loadPackIcon(
     pm: PackageManager,
@@ -120,9 +197,9 @@ class SamsungNoIconTray(private val liveIcons: Boolean) : Hook {
         before {
           val launcherInfo = thisObject as? LauncherActivityInfo ?: return@before
           val info: ActivityInfo = launcherInfo.activityInfo
-          if (info.isArchivedApp()) return@before
+          if (info.isArchivedItem()) return@before
           val icon =
-            loadPackIcon(
+            loadIcon(
               pm ?: return@before,
               info,
               info.applicationInfo,
@@ -136,10 +213,7 @@ class SamsungNoIconTray(private val liveIcons: Boolean) : Hook {
       }
   }
 
-  private fun ActivityInfo.isArchivedApp() =
-    Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM && isArchived
-
-  /** Icons which are already ours, including the ones generated from the pack's fallback. */
+  /** Icons which are already ours, including the ones generated by the fallback. */
   context(xposed: XposedInterface)
   private fun hookProcessedIcons(packageManager: Class<*>) {
     // Reached with an already loaded drawable, e.g. for shortcuts
@@ -150,8 +224,7 @@ class SamsungNoIconTray(private val liveIcons: Boolean) : Hook {
         before { (args[0] as? UnClipAdaptiveIconDrawable)?.let { result = it } }
       }
 
-    // Called by loadUnbadgedItemIcon() for apps the pack has no icon for. Leave these alone unless
-    // the pack already gave them its own shape.
+    // Also called with an already loaded drawable, by apps and by loadUnbadgedItemIcon()
     val solution = classOf("android.app.SemAppIconSolution") ?: return
     (solution.allMethods("getThemeIconWithBG") + solution.allMethods("getColorThemeIcon"))
       .hookCompat {

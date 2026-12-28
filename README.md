@@ -16,7 +16,7 @@ Made for One UI 9 (Android 17), using the firmware of the Galaxy S25. You need K
 2. Flash [GIP_FIX.zip](GIP_FIX.zip) in your root manager and install the APK.
 3. Enable the module in LSPosed and select the recommended apps below.
 4. Reboot once.
-5. Open the app, grant root, keep **share mode** and choose an icon pack.
+5. Open the app, grant root, keep **share mode** and choose an icon pack, or turn on [**Shape only**](#shape-only-no-icon-pack).
 6. Open the three dot menu and tap **Restart SystemUI**, **Clear Icon Cache & Restart One UI Home** and **Restart Others**.
 
 ### Which apps to select in LSPosed, and why
@@ -35,8 +35,18 @@ Made for One UI 9 (Android 17), using the firmware of the Galaxy S25. You need K
 
 One UI Home, System UI and Settings were adapted using their actual code. The rest relies on the general hooks and may need reports from users. LSPosed only lists what is installed. Any other app that shows icons, such as My Files, can be selected as well.
 
+### Shape only, no icon pack
+Every app keeps its own icon, cut to one shape. No icon pack is needed.
+
+1. Turn on **Shape only** on the first page. A selected icon pack is ignored while it is on, and comes back when you turn it off.
+2. On the second page choose the **shape**: circle, superellipse, any other or your own path. Scale, colour, **Convert to adaptive icons** and **Scale non-adaptive icons** apply too. If you never chose a shape, it is a superellipse.
+3. To use another icon for a single app, open **Icon variant**, tap the app, tap its icon at the top and pick one from any installed icon pack. It gets the same shape. **Original icon** goes back to the stock one. This needs share or provider mode.
+4. Restart the apps as in step 6 above.
+
+There is no One UI tray, emboss, shadow, palette colour or night dimming on any of these icons.
+
 ### The Samsung page
-* **Remove icon tray**: shows pack icons as they are, without the One UI tray, Theme Park icons or palette colours. It works in every selected app. Apps the pack does not cover keep what One UI gives them.
+* **Remove icon tray**: shows icons as they are, without the One UI tray, Theme Park icons, palette colours or night dimming. It works in every selected app. This includes the apps the pack does not cover: they show their stock icon, shaped by the fallback settings on the second page. Without a shape there, the stock icon has the outline of One UI.
 * **Remove shadow underneath**: from the original, for bubbles and some lists in Settings.
 * **Use the icon pack in One UI Home**: turn it off to leave the home screen to Theme Park.
 * **Live clock and calendar**: shows the time on the Samsung Clock icon and the day on calendar icons. The pack has to support it.
@@ -46,7 +56,9 @@ One UI Home, System UI and Settings were adapted using their actual code. The re
 * One UI Home saves every icon it draws. After changing the icon pack or an icon variant, always use **Clear Icon Cache & Restart One UI Home**. It deletes `Icon.db` and `FolderIcon.db` only, never the home screen layout.
 * When you stop using the module, clear the icon cache too. Otherwise the pack icons stay until the apps are updated.
 * The clock icon moves once a minute, like the stock one, and has no second hand. Other clock apps show a fixed time.
-* Theme Park and the pack can be used together: the pack wins for apps it covers, Theme Park keeps the rest.
+* With **Remove icon tray** on, Theme Park icons and palette colours are not used, not even for apps the pack does not cover. Turn it off if you want Theme Park to keep those.
+* Clock, Calendar and Weather from Samsung keep their live stock icons when the pack does not cover them. They get the shape as well.
+* System notifications, such as USB, show a small symbol instead of an app icon. It is only replaced if the pack or an icon variant has an icon for that package.
 * Good Lock modules and widgets draw their own icons. Select the module in LSPosed if you want to try it, but nothing was adapted for them.
 * If something goes wrong, disable the module in LSPosed and reboot. Then clear the icon cache of One UI Home with `su -c 'rm -f /data/data/com.sec.android.app.launcher/databases/Icon.db* /data/data/com.sec.android.app.launcher/databases/FolderIcon.db*; am force-stop com.sec.android.app.launcher'`.
 

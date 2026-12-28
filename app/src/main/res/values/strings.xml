@@ -46,8 +46,10 @@
     <string name="iconPack_iconPackEnableUpon">Enable foreground</string>
 
     <string name="samsung_settings">Samsung</string>
+    <string name="samsung_shapeOnly">Shape only</string>
+    <string name="samsung_shapeOnly_summary">Use no icon pack. Every app keeps its own icon, cut to the shape chosen on the next page. Icons for single apps can still be picked in the icon variants.</string>
     <string name="samsung_noIconTray">Remove icon tray</string>
-    <string name="samsung_noIconTray_summary">Show pack icons without the One UI tray, Theme Park icons or palette colours. Apps the pack does not cover are left alone.</string>
+    <string name="samsung_noIconTray_summary">Show pack icons, and the stock icons of all other apps, without the One UI tray, Theme Park icons, palette colours or night dimming. Always on in shape only mode.</string>
     <string name="samsung_noShadow">Remove shadow underneath</string>
     <string name="samsung_noShadow_summary">Remove the shadow generated for system icon mask.</string>
     <string name="samsung_home">Use the icon pack in One UI Home</string>

@@ -29,6 +29,8 @@ data class FallbackSettings(
       .toByteArray()
 
   companion object {
+    val EMPTY = FallbackSettings(emptyList(), emptyList(), emptyList())
+
     fun from(data: ByteArray) =
       DataInputStream(ByteArrayInputStream(data)).use {
         FallbackSettings(

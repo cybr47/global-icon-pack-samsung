@@ -83,7 +83,9 @@ import com.richardluo.globalIconPack.MODE_PROVIDER
 import com.richardluo.globalIconPack.MODE_SHARE
 import com.richardluo.globalIconPack.Pref
 import com.richardluo.globalIconPack.R
+import com.richardluo.globalIconPack.activePack
 import com.richardluo.globalIconPack.get
+import com.richardluo.globalIconPack.iconPack.model.SUPERELLIPSE_SHAPE
 import com.richardluo.globalIconPack.ui.components.ClearIconButton
 import com.richardluo.globalIconPack.ui.components.IconPackItem
 import com.richardluo.globalIconPack.ui.components.ListItem
@@ -110,10 +112,13 @@ import com.richardluo.globalIconPack.ui.components.toShape
 import com.richardluo.globalIconPack.ui.repo.IconPackApps
 import com.richardluo.globalIconPack.utils.DrawablePainter
 import com.richardluo.globalIconPack.utils.PathDrawable
+import com.richardluo.globalIconPack.utils.getValue
 import com.richardluo.globalIconPack.utils.isAppGrantedRoot
 import com.richardluo.globalIconPack.utils.runCatchingToastOnMain
+import me.zhanghai.compose.preference.LocalPreferenceFlow
 import me.zhanghai.compose.preference.LocalPreferenceTheme
 import me.zhanghai.compose.preference.Preference
+import me.zhanghai.compose.preference.Preferences
 import me.zhanghai.compose.preference.ProvidePreferenceLocals
 
 object MainPreference {
@@ -231,6 +236,7 @@ object MainPreference {
       mapListPreference(
         modifier = { Modifier.middlePreference(it) },
         icon = { Icon(Icons.Outlined.Backpack, Pref.ICON_PACK.key) },
+        enabled = { !it.get(Pref.SHAPE_ONLY) },
         key = Pref.ICON_PACK.key,
         defaultValue = Pref.ICON_PACK.def,
         getValueMap = { IconPackApps.flow.collectAsState(null).value },
@@ -247,7 +253,16 @@ object MainPreference {
       }
       mySwitchPreference(
         modifier = { Modifier.middlePreference(it) },
+        icon = { Icon(Icons.Outlined.ShapeLine, Pref.SHAPE_ONLY.key) },
+        key = Pref.SHAPE_ONLY.key,
+        defaultValue = Pref.SHAPE_ONLY.def,
+        title = { TwoLineText(stringResource(R.string.samsung_shapeOnly)) },
+        summary = { Text(stringResource(R.string.samsung_shapeOnly_summary)) },
+      )
+      mySwitchPreference(
+        modifier = { Modifier.middlePreference(it) },
         icon = {},
+        enabled = { !it.get(Pref.SHAPE_ONLY) },
         key = Pref.ICON_PACK_AS_FALLBACK.key,
         defaultValue = Pref.ICON_PACK_AS_FALLBACK.def,
         title = { TwoLineText(stringResource(R.string.general_iconPackAsFallback)) },
@@ -287,7 +302,7 @@ object MainPreference {
         modifier = { Modifier.singlePreference(it) },
         icon = { Icon(Icons.Outlined.Edit, "iconVariant") },
         key = "iconVariant",
-        enabled = { it.get(Pref.MODE) != MODE_LOCAL && it.get(Pref.ICON_PACK).isNotEmpty() },
+        enabled = { it.get(Pref.MODE) != MODE_LOCAL && it.activePack().isNotEmpty() },
         onClick = { context.startActivity(Intent(context, IconVariantActivity::class.java)) },
         title = { TwoLineText(stringResource(R.string.iconPack_iconVariant)) },
         summary = { TwoLineText(stringResource(R.string.iconPack_iconVariant_summary)) },
@@ -296,6 +311,17 @@ object MainPreference {
       fallbackPref(context)
     }
   }
+
+  // Shape only mode needs the fallback and the shape, whatever these switches say
+  private fun usesFallback(pref: Preferences) =
+    pref.get(Pref.SHAPE_ONLY) || pref.get(Pref.ICON_FALLBACK)
+
+  private fun overridesFallback(pref: Preferences) =
+    pref.get(Pref.SHAPE_ONLY) ||
+      (pref.get(Pref.ICON_FALLBACK) && pref.get(Pref.OVERRIDE_ICON_FALLBACK))
+
+  @Composable
+  private fun isShapeOnly() = LocalPreferenceFlow.current.getValue().get(Pref.SHAPE_ONLY)
 
   private class Mask(val name: String, val pathData: String)
 
@@ -307,7 +333,7 @@ object MainPreference {
       Mask("Round rect", "M20 0S0 0 0 20V80s0 20 20 20H80s20 0 20-20V20S100 0 80 0H20"),
       Mask(
         "Superellipse",
-        "M100 50l-.005-1.569-.016-1.227-.025-1.123-.036-1.061-.046-1.016-.057-.981-.067-.953-.077-.928-.087-.908-.098-.89-.107-.872-.118-.857-.128-.843-.139-.83-.148-.817-.159-.805-.168-.794-.179-.783-.189-.772-.199-.762-.209-.752-.219-.743-.229-.733-.239-.723-.248-.714-.259-.705-.269-.696-.278-.688-.288-.678-.299-.67-.307-.66-.318-.653-.327-.643-.337-.635-.346-.626-.356-.617-.366-.609-.375-.6-.384-.592-.394-.583-.403-.574-.413-.566-.421-.556-.432-.548-.44-.54-.449-.53-.459-.521-.468-.513-.477-.504-.485-.495-.495-.485-.504-.477-.513-.468-.521-.459-.53-.449-.54-.44-.548-.432-.556-.421-.566-.413-.574-.403-.583-.394-.592-.384-.6-.375-.609-.366-.617-.356-.626-.346-.635-.337-.643-.327-.653-.318-.66-.307-.67-.299-.678-.288-.688-.278-.696-.269-.705-.259-.714-.248-.723-.239-.733-.229-.743-.219-.752-.209-.762-.199-.772-.189-.783-.179-.794-.168-.805-.159-.817-.148-.83-.139-.843-.128-.857-.118-.872-.107-.89-.098-.908-.087L57.93.252 56.977.185 55.996.128 54.98.082 53.919.046 52.796.021 51.569.005 50 0 48.431.005 47.204.021 46.081.046 45.02.082 44.004.128l-.981.057-.953.067-.928.077-.908.087-.89.098-.872.107-.857.118-.843.128-.83.139-.817.148-.805.159-.794.168-.783.179-.772.189-.762.199-.752.209-.743.219-.733.229-.723.239-.714.248-.705.259-.696.269-.688.278-.678.288-.67.299-.66.307-.653.318-.643.327-.635.337-.626.346-.617.356-.609.366-.6.375-.592.384-.583.394-.574.403-.566.413-.556.421-.548.432-.54.44-.53.449-.521.459-.513.468-.504.477-.495.485-.485.495-.477.504-.468.513-.459.521-.449.53-.44.54-.432.548-.421.556-.413.566-.403.574-.394.583-.384.592-.375.6-.366.609-.356.617-.346.626-.337.635-.327.643-.318.653-.307.66-.299.67-.288.678-.278.688-.269.696-.259.705-.248.714-.239.723-.229.733-.219.743-.209.752-.199.762-.189.772-.179.783-.168.794-.159.805-.148.817-.139.83-.128.843-.118.857-.107.872-.098.89-.087.908-.077.928-.067.953-.057.981L.082 45.02.046 46.081.021 47.204.005 48.431 0 50 .005 51.569.021 52.796.046 53.919.082 54.98.128 55.996l.057.981.067.953.077.928.087.908.098.89.107.872.118.857.128.843.139.83.148.817.159.805.168.794.179.783.189.772.199.762.209.752.219.743.229.733.239.723.248.714.259.705.269.696.278.688.288.678.299.67.307.66.318.653.327.643.337.635.346.626.356.617.366.609.375.6.384.592.394.583.403.574.413.566.421.556.432.548.44.54.449.53.459.521.468.513.477.504.485.495.495.485.504.477.513.468.521.459.53.449.54.44.548.432.556.421.566.413.574.403.583.394.592.384.6.375.609.366.617.356.626.346.635.337.643.327.653.318.66.307.67.299.678.288.688.278.696.269.705.259.714.248.723.239.733.229.743.219.752.209.762.199.772.189.783.179.794.168.805.159.817.148.83.139.843.128.857.118.872.107.89.098.908.087.928.077.953.067.981.057 1.016.046 1.061.036 1.123.025 1.227.016L50 100l1.569-.005 1.227-.016 1.123-.025 1.061-.036 1.016-.046.981-.057.953-.067.928-.077.908-.087.89-.098.872-.107.857-.118.843-.128.83-.139.817-.148.805-.159.794-.168.783-.179.772-.189.762-.199.752-.209.743-.219.733-.229.723-.239.714-.248.705-.259.696-.269.688-.278.678-.288.67-.299.66-.307.653-.318.643-.327.635-.337.626-.346.617-.356.609-.366.6-.375.592-.384.583-.394.574-.403.566-.413.556-.421.548-.432.54-.44.53-.449.521-.459.513-.468.504-.477.495-.485.485-.495.477-.504.468-.513.459-.521.449-.53.44-.54.432-.548.421-.556.413-.566.403-.574.394-.583.384-.592.375-.6.366-.609.356-.617.346-.626.337-.635.327-.643.318-.653.307-.66.299-.67.288-.678.278-.688.269-.696.259-.705.248-.714.239-.723.229-.733.219-.743.209-.752.199-.762.189-.772.179-.783.168-.794.159-.805.148-.817.139-.83.128-.843.118-.857.107-.872.098-.89.087-.908.077-.928.067-.953.057-.981.046-1.016.036-1.061.025-1.123.016-1.227L100 50Z",
+        SUPERELLIPSE_SHAPE,
       ),
       Mask(
         "Teardrops",
@@ -326,6 +352,7 @@ object MainPreference {
     mySwitchPreference(
       modifier = { Modifier.topPreference(it) },
       icon = { Icon(Icons.Outlined.SettingsBackupRestore, Pref.ICON_FALLBACK.key) },
+      enabled = { !it.get(Pref.SHAPE_ONLY) },
       key = Pref.ICON_FALLBACK.key,
       defaultValue = Pref.ICON_FALLBACK.def,
       title = { TwoLineText(stringResource(R.string.iconPack_iconFallback)) },
@@ -334,7 +361,7 @@ object MainPreference {
     mySwitchPreference(
       modifier = { Modifier.middlePreference(it) },
       icon = {},
-      enabled = { it.get(Pref.ICON_FALLBACK) },
+      enabled = { usesFallback(it) },
       key = Pref.SCALE_ONLY_FOREGROUND.key,
       defaultValue = Pref.SCALE_ONLY_FOREGROUND.def,
       title = { TwoLineText(stringResource(R.string.iconPack_scaleOnlyForeground)) },
@@ -342,7 +369,7 @@ object MainPreference {
     mySwitchPreference(
       modifier = { Modifier.middlePreference(it) },
       icon = {},
-      enabled = { it.get(Pref.ICON_FALLBACK) },
+      enabled = { usesFallback(it) },
       key = Pref.BACK_AS_ADAPTIVE_BACK.key,
       defaultValue = Pref.BACK_AS_ADAPTIVE_BACK.def,
       title = { TwoLineText(stringResource(R.string.iconPack_backAsAdaptiveBack)) },
@@ -350,7 +377,7 @@ object MainPreference {
     mySliderPreference(
       modifier = { Modifier.middlePreference(it) },
       icon = {},
-      enabled = { it.get(Pref.ICON_FALLBACK) },
+      enabled = { usesFallback(it) },
       key = Pref.NON_ADAPTIVE_SCALE.key,
       defaultValue = Pref.NON_ADAPTIVE_SCALE.def,
       valueRange = 0.1f..1.5f,
@@ -362,7 +389,7 @@ object MainPreference {
     mySwitchPreference(
       modifier = { Modifier.bottomPreference(it) },
       icon = {},
-      enabled = { it.get(Pref.ICON_FALLBACK) },
+      enabled = { usesFallback(it) },
       key = Pref.CONVERT_TO_ADAPTIVE.key,
       defaultValue = Pref.CONVERT_TO_ADAPTIVE.def,
       title = { TwoLineText(stringResource(R.string.iconPack_convertToAdaptive)) },
@@ -372,7 +399,7 @@ object MainPreference {
     mySwitchPreference(
       modifier = { Modifier.topPreference(it) },
       icon = {},
-      enabled = { it.get(Pref.ICON_FALLBACK) },
+      enabled = { !it.get(Pref.SHAPE_ONLY) && it.get(Pref.ICON_FALLBACK) },
       key = Pref.OVERRIDE_ICON_FALLBACK.key,
       defaultValue = Pref.OVERRIDE_ICON_FALLBACK.def,
       title = { TwoLineText(stringResource(R.string.iconPack_overrideIconFallback)) },
@@ -381,7 +408,7 @@ object MainPreference {
     mySliderPreference(
       modifier = { Modifier.middlePreference(it) },
       icon = { Icon(Icons.Outlined.PhotoSizeSelectSmall, Pref.ICON_PACK_SCALE.key) },
-      enabled = { it.get(Pref.ICON_FALLBACK) && it.get(Pref.OVERRIDE_ICON_FALLBACK) },
+      enabled = { overridesFallback(it) },
       key = Pref.ICON_PACK_SCALE.key,
       defaultValue = Pref.ICON_PACK_SCALE.def,
       valueRange = 0.1f..1.5f,
@@ -393,13 +420,13 @@ object MainPreference {
     dialogPreference(
       modifier = { Modifier.middlePreference(it) },
       icon = { Icon(Icons.Outlined.ShapeLine, Pref.ICON_PACK_SHAPE.key) },
-      enabled = { it.get(Pref.ICON_FALLBACK) && it.get(Pref.OVERRIDE_ICON_FALLBACK) },
+      enabled = { overridesFallback(it) },
       key = Pref.ICON_PACK_SHAPE.key,
       defaultValue = Pref.ICON_PACK_SHAPE.def,
       title = { TwoLineText(stringResource(R.string.iconPack_iconPackShape)) },
       summary = {
         val iconColor = LocalPreferenceTheme.current.iconColor
-        AnimatedContent(it) {
+        AnimatedContent(if (isShapeOnly()) it.ifEmpty { SUPERELLIPSE_SHAPE } else it) {
           if (it.isNotEmpty())
             Icon(
               DrawablePainter(PathDrawable(it, iconColor)),
@@ -412,6 +439,10 @@ object MainPreference {
       val iconColor = LocalPreferenceTheme.current.iconColor
 
       val openCustomizeDialog = rememberSaveable { mutableStateOf(false) }
+      // "Original" is the shape of the icon pack
+      val shapeOnly = isShapeOnly()
+      val masks =
+        remember(shapeOnly) { if (shapeOnly) masks.filter { it.pathData.isNotEmpty() } else masks }
       var value by state
       Column(modifier = Modifier.padding(horizontal = 24.dp)) {
         LazyVerticalGrid(
@@ -478,9 +509,8 @@ object MainPreference {
       modifier = { Modifier.middlePreference(it) },
       icon = { Icon(Icons.Outlined.ColorLens, Pref.ICON_PACK_SHAPE.key) },
       enabled = {
-        it.get(Pref.ICON_FALLBACK) &&
-          it.get(Pref.OVERRIDE_ICON_FALLBACK) &&
-          it.get(Pref.ICON_PACK_SHAPE).isNotEmpty()
+        it.get(Pref.SHAPE_ONLY) ||
+          (overridesFallback(it) && it.get(Pref.ICON_PACK_SHAPE).isNotEmpty())
       },
       key = Pref.ICON_PACK_SHAPE_COLOR.key,
       defaultValue = Pref.ICON_PACK_SHAPE_COLOR.def,
@@ -523,7 +553,7 @@ object MainPreference {
     mySwitchPreference(
       modifier = { Modifier.bottomPreference(it) },
       icon = { Icon(Icons.Outlined.FlipToFront, Pref.ICON_PACK_ENABLE_UPON.key) },
-      enabled = { it.get(Pref.ICON_FALLBACK) && it.get(Pref.OVERRIDE_ICON_FALLBACK) },
+      enabled = { !it.get(Pref.SHAPE_ONLY) && overridesFallback(it) },
       key = Pref.ICON_PACK_ENABLE_UPON.key,
       defaultValue = Pref.ICON_PACK_ENABLE_UPON.def,
       title = { TwoLineText(stringResource(R.string.iconPack_iconPackEnableUpon)) },
@@ -538,6 +568,7 @@ object MainPreference {
       mySwitchPreference(
         modifier = { Modifier.topPreference(it) },
         icon = { Icon(Icons.Outlined.CropOriginal, Pref.SAMSUNG_NO_ICON_TRAY.key) },
+        enabled = { !it.get(Pref.SHAPE_ONLY) },
         key = Pref.SAMSUNG_NO_ICON_TRAY.key,
         defaultValue = Pref.SAMSUNG_NO_ICON_TRAY.def,
         title = { TwoLineText(stringResource(R.string.samsung_noIconTray)) },
@@ -563,7 +594,7 @@ object MainPreference {
       mySwitchPreference(
         modifier = { Modifier.bottomPreference(it) },
         icon = { Icon(Icons.Outlined.CalendarMonth, Pref.SAMSUNG_LIVE_ICONS.key) },
-        enabled = { it.get(Pref.SAMSUNG_HOME) && it.get(Pref.SAMSUNG_NO_ICON_TRAY) },
+        enabled = { it.get(Pref.SAMSUNG_HOME) && (it.get(Pref.SHAPE_ONLY) || it.get(Pref.SAMSUNG_NO_ICON_TRAY)) },
         key = Pref.SAMSUNG_LIVE_ICONS.key,
         defaultValue = Pref.SAMSUNG_LIVE_ICONS.def,
         title = { TwoLineText(stringResource(R.string.samsung_liveIcons)) },
@@ -591,7 +622,7 @@ object MainPreference {
         modifier = { Modifier.bottomPreference(it) },
         icon = { Icon(Icons.Outlined.Edit, "samsungMapping") },
         key = "samsungMapping",
-        enabled = { it.get(Pref.MODE) != MODE_LOCAL && it.get(Pref.ICON_PACK).isNotEmpty() },
+        enabled = { it.get(Pref.MODE) != MODE_LOCAL && it.activePack().isNotEmpty() },
         onClick = {
           context.startActivity(
             Intent(context, IconVariantActivity::class.java)

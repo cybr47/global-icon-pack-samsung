@@ -46,6 +46,7 @@ class RemoteSource(
   config: IconPackConfig = defaultIconPackConfig,
 ) : Source, ResourceOwner(context, pack) {
   private val iconPackAsFallback = config.iconPackAsFallback
+  override val shapeAllIcons = config.shapeOnly
 
   private val indexMap = mutableMapOf<ComponentName, Int?>()
   private val iconEntryList = Collections.synchronizedList(mutableListOf<IconResolver>())
@@ -87,7 +88,7 @@ class RemoteSource(
 
   override fun updateResources() {
     themeColorMonitor.update {
-      res = context.packageManager.getResourcesForApplication(pack)
+      res = loadResources()
       resourcesMap.clear()
       fallbackOwner.rebuild()
       logD("resource updated")

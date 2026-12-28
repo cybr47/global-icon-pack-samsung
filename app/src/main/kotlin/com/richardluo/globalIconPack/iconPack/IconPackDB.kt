@@ -3,6 +3,7 @@ package com.richardluo.globalIconPack.iconPack
 import android.app.Application
 import android.content.ComponentName
 import android.content.ContentValues
+import android.content.pm.PackageManager
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.database.MergeCursor
@@ -12,7 +13,9 @@ import android.os.Build
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.ui.util.fastJoinToString
+import androidx.core.content.edit
 import com.richardluo.globalIconPack.AppPref
+import com.richardluo.globalIconPack.SHAPE_ONLY_PACK
 import com.richardluo.globalIconPack.get
 import com.richardluo.globalIconPack.iconPack.model.FallbackSettings
 import com.richardluo.globalIconPack.iconPack.model.IconEntry
@@ -83,6 +86,33 @@ class IconPackDB(
     }
   }
 
+  /**
+   * Icons picked from other packs refer to resource ids of these packs. Update them after such a pack
+   * changed, and drop the ones that are gone.
+   */
+  fun refreshOverrides(iconPack: IconPack) {
+    if (getOverridePacks(iconPack.pack).isEmpty()) return
+    writableDatabase.transaction {
+      updateIconId(this, iconPack, overridesOnly = true)
+      iconsUpdateFlow.tryEmit()
+    }
+  }
+
+  /** All other packs that icons of [pack] were picked from. */
+  fun getOverridePacks(pack: String): Set<String> =
+    readableDatabase
+      .query(true, pt(pack), arrayOf("pack"), "pack!=''", null, null, null, null, null)
+      .useMap { it.getString(0) }
+      .toSet()
+
+  /** Lets hooked apps see these packs, see BypassQueryPackage. */
+  fun syncOverridePacks(pack: String) {
+    val packs = getOverridePacks(pack)
+    val pref = AppPreference.getInApp()
+    if (pref.get(AppPref.OVERRIDE_PACKS) != packs)
+      pref.edit { putStringSet(AppPref.OVERRIDE_PACKS.key, packs) }
+  }
+
   private fun SQLiteDatabase.ensureTable() {
     execSQL(
       "CREATE TABLE IF NOT EXISTS 'iconPack' (pack TEXT PRIMARY KEY NOT NULL, fallback BLOB NOT NULL, updateAt NUMERIC NOT NULL, modified INTEGER NOT NULL DEFAULT FALSE)"
@@ -129,7 +159,8 @@ class IconPackDB(
     )
     execSQL("CREATE INDEX IF NOT EXISTS '${pack}_packageName' ON $packTable (packageName)")
     // If not modified, delete everything
-    if (!modified) delete(pt(pack), null, null)
+    // In shape only mode there is nothing but the user's own choices
+    if (!modified && pack != SHAPE_ONLY_PACK) delete(pt(pack), null, null)
     // Insert icons
     insertIcons(this, pack, iconPack.iconEntryMap.asIterable())
     // Update id
@@ -279,7 +310,12 @@ class IconPackDB(
       .takeIf { it != 0 }
   }
 
-  private fun updateIconId(db: SQLiteDatabase, iconPack: IconPack, packageName: String? = null) {
+  private fun updateIconId(
+    db: SQLiteDatabase,
+    iconPack: IconPack,
+    packageName: String? = null,
+    overridesOnly: Boolean = false,
+  ) {
     val iconPackCache = SingletonManager.get { createIconPackCacheWithThemeAware(context) }.value
     val packTable = pt(iconPack.pack)
     val updateId = db.compileStatement("UPDATE $packTable SET id=? WHERE ROWID=?")
@@ -288,7 +324,7 @@ class IconPackDB(
       .query(
         packTable,
         arrayOf("ROWID", "entry", "pack"),
-        packageName?.let { "packageName=?" },
+        packageName?.let { "packageName=?" } ?: if (overridesOnly) "pack!=''" else null,
         packageName?.let { arrayOf(it) },
         null,
         null,
@@ -299,12 +335,19 @@ class IconPackDB(
         val entry = c.getBlob(1)
         val pack = c.getString(2)
         DataInputStream(ByteArrayInputStream(entry)).use {
+          val entryPack =
+            if (pack.isEmpty()) iconPack
+            else
+              try {
+                iconPackCache[pack]
+              } catch (_: PackageManager.NameNotFoundException) {
+                // Uninstalled
+                null
+              }
           val id =
-            getId(
-              Type.entries[it.readByte().toInt()],
-              it.readUTF(),
-              if (pack.isNotEmpty()) iconPackCache[pack] else iconPack,
-            )
+            entryPack?.let { entryPack ->
+              getId(Type.entries[it.readByte().toInt()], it.readUTF(), entryPack)
+            }
           if (id == null) {
             // Deleting here would shrink the result set this cursor is still walking:
             // SQLiteCursor caches the row count from the first window fill and re-runs the

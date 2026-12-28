@@ -14,14 +14,39 @@ based on version 0.6.5 (`d839d0c`). Reference firmware: Galaxy S25 (SM-S931B), O
 * `GIP_FIX.zip` points at the new folder. It keeps its module ID, so it replaces the original one.
 * The GitHub link in the menu opens this fork. The donation link still goes to the original author.
 
+## Shape only mode
+Upstream does nothing without an icon pack. With "Shape only" on, every icon goes through the icon
+fallback instead.
+* The app ID of the module stands in for the icon pack (`SHAPE_ONLY_PACK`, `activePack()`). It has no
+  icons and no resources are read from it, so everything built around an icon pack keeps working:
+  the three modes, the database, the icon variant screen, import and export. Its table in the
+  database holds only the icons picked for single apps. It is kept when an icon pack is used.
+* `IconPackConfig.shapeOnly` turns on the fallback and the chosen shape, whatever their switches say.
+  Without a chosen shape it is the superellipse.
+* Picked icons go through the fallback too (`Source.shapeAllIcons`), so they get the same shape.
+  Upstream only shapes icons the pack does not have.
+* If the database can't be opened, the shape is applied anyway, only the picked icons are missing.
+* The icon chooser asks for a pack first, as there is no current one.
+
+## Icon fallback and icon variants
+* With a chosen shape and a scale of 1 or more, adaptive icons are no longer cut to the system's shape
+  before they are cut to the chosen one. Their corners were missing in larger shapes.
+* The hands of a clock icon are found in shaped icons as well.
+* Apps may see all packs that icons were picked from, not only the selected one
+  (`BypassQueryPackage`). The app keeps the list, system_server only looks it up.
+* When such a pack is updated, its icons are looked up again. When it is uninstalled, the apps go back
+  to their normal icon. Upstream failed to update the database in that case.
+
 ## Every selected app
-* **No icon tray** (`xposed/SamsungNoIconTray.kt`). Icons the pack covers are returned straight from
-  `ApplicationPackageManager.loadUnbadgedItemIcon()` and
-  `LauncherActivityInfo.semGetBadgedIconForIconTray()`. This skips the One UI tray, Theme Park icons,
-  live icons, palette colours and the night mode dimming. The badges of work profile, Secure Folder
-  and Dual Messenger stay. An icon that is already ours, including one shaped by the pack's
-  fallback, also passes `semGetDrawableForIconTray()` and `SemAppIconSolution` unchanged. Other apps
-  are untouched.
+* **No icon tray** (`xposed/SamsungNoIconTray.kt`). Icons of the pack and stock icons that went through
+  the fallback are returned straight from `ApplicationPackageManager.loadUnbadgedItemIcon()` and
+  `LauncherActivityInfo.semGetBadgedIconForIconTray()`. This skips the One UI tray, emboss, Theme Park
+  icons, palette colours and the night mode dimming. Drawables that are already ours also pass
+  `semGetDrawableForIconTray()` and `SemAppIconSolution` unchanged. Always on in shape only mode.
+  * The badges of work profile, Secure Folder and Dual Messenger stay.
+  * The live stock icons of Samsung Clock, Calendar and Weather are still used if the pack has none.
+  * Archived apps and icons set by Knox take One UI's own path.
+  * Up to 0.6.6 apps the pack does not cover were left to One UI and Theme Park.
 * Calendar icons of the pack are not taken from the package manager's cache, which would keep the
   day they were first loaded on.
 
