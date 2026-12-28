@@ -1,5 +1,7 @@
 package com.richardluo.globalIconPack.xposed
 
+import android.content.pm.PackageItemInfo
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.os.Build
@@ -56,15 +58,15 @@ class NoForceShape(private val drawWholeIconForTransparentBackgroundInSplashScre
 
     val splashIconState = ThreadLocal<SplashIconState?>()
 
+    fun remember(icon: Any?) {
+      val whole = icon as? UnClipAdaptiveIconDrawable ?: return
+      splashIconState.set(SplashIconState(whole, whole.foreground))
+    }
+
     val iconProvider = classOf("com.android.launcher3.icons.IconProvider", param) ?: fail()
     iconProvider.allMethods("getIcon").hookCompat {
       before { splashIconState.remove() }
-      after {
-        val whole = result as? UnClipAdaptiveIconDrawable
-        if (whole != null) {
-          splashIconState.set(SplashIconState(whole, whole.foreground))
-        }
-      }
+      after { remember(result) }
     }
 
     val splashViewBuilder =
@@ -77,6 +79,26 @@ class NoForceShape(private val drawWholeIconForTransparentBackgroundInSplashScre
           param,
         )
         ?: fail()
+
+    // Samsung: with an icon theme applied, One UI skips IconProvider and calls loadIcon() instead
+    val building = ThreadLocal.withInitial { false }
+    splashViewBuilder.allMethods("build").hookCompat {
+      before {
+        splashIconState.remove()
+        building.set(true)
+        try {
+          result = proceed()
+        } finally {
+          building.set(false)
+        }
+      }
+    }
+    PackageItemInfo::class
+      .java
+      .allMethods("loadIcon", PackageManager::class.java)
+      .filter { it.parameterCount == 1 }
+      .hookCompat { after { if (building.get() == true) remember(result) } }
+
     val createIconDrawable =
       splashViewBuilder.allMethods("createIconDrawable").firstOrNull { it.parameterCount >= 2 }
         ?: fail()

@@ -1,7 +1,10 @@
 package com.richardluo.globalIconPack.iconPack.model
 
 import android.content.pm.PackageItemInfo
+import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.DrawableWrapper
+import android.graphics.drawable.LayerDrawable
 import android.os.Parcel
 import com.richardluo.globalIconPack.iconPack.model.IconEntry.Type
 import java.io.ByteArrayInputStream
@@ -25,6 +28,9 @@ interface IconEntry {
   fun getIcon(getIcon: (String) -> Drawable?): Drawable?
 
   fun addExtraTo(info: PackageItemInfo, id: Int) {}
+
+  /** Move the hands of a clock icon returned by [getIcon] to the current time. */
+  fun setTimeToNow(icon: Drawable) {}
 
   fun copyTo(
     component: String,
@@ -149,6 +155,23 @@ class ClockIconEntry(override val name: String, private val metadata: ClockMetad
       putInt(DEFAULT_MINUTE_METADATA_KEY, metadata.defaultMinute)
       putInt(DEFAULT_SECOND_METADATA_KEY, metadata.defaultSecond)
     }
+  }
+
+  // Same levels as ClockDrawableWrapper in AOSP
+  override fun setTimeToNow(icon: Drawable) {
+    var drawable: Drawable? = (icon as? AdaptiveIconDrawable)?.foreground ?: icon
+    while (drawable is DrawableWrapper) drawable = drawable.drawable
+    val layers = (drawable as? LayerDrawable)?.mutate() as? LayerDrawable ?: return
+    fun layer(index: Int) =
+      if (index in 0 until layers.numberOfLayers) layers.getDrawable(index) else null
+
+    val now = Calendar.getInstance()
+    val hour = now.get(Calendar.HOUR)
+    val minute = now.get(Calendar.MINUTE)
+    layer(metadata.hourLayerIndex)?.level = (12 - metadata.defaultHour + hour) % 12 * 60 + minute
+    layer(metadata.minuteLayerIndex)?.level = hour * 60 + (60 - metadata.defaultMinute + minute) % 60
+    // The icon is redrawn once a minute, a second hand would only stand still
+    if (layer(metadata.secondLayerIndex) != null) layers.setDrawable(metadata.secondLayerIndex, null)
   }
 
   override fun copyTo(

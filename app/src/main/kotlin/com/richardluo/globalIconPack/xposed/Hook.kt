@@ -8,7 +8,7 @@ interface Hook {
   fun onHookApp(param: XposedModuleInterface.PackageReadyParam) {}
 
   context(xposed: XposedInterface)
-  fun onHookPixelLauncher(param: XposedModuleInterface.PackageReadyParam) {}
+  fun onHookOneUIHome(param: XposedModuleInterface.PackageReadyParam) {}
 
   context(xposed: XposedInterface)
   fun onHookSystemUI(param: XposedModuleInterface.PackageReadyParam) {}

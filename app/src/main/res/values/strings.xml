@@ -1,5 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-    <string name="appName">Global Icon Pack</string>
+    <string name="appName">Global Icon Pack for Samsung</string>
 
     <string name="warn_enableModule">Please ensure the Xposed module has been enabled first.</string>
     <string name="info_iconPackApplied">Icon pack has been applied. Please click "Restart XXX" manually.</string>
@@ -11,7 +11,7 @@
     <string name="general_rootStatus_notRooted">Root is required for share mode, restart launcher etc.</string>
     <string name="general_mode">Mode</string>
     <string name="general_mode_shareMode">Share mode</string>
-    <string name="general_mode_shareMode_summary">Load from a shared DB at /data/misc/com.\u200Brichardluo.\u200BglobalIconPack. SELinux may block access on some systems.</string>
+    <string name="general_mode_shareMode_summary">Load from a shared DB at /data/misc/io.\u200Bgithub.\u200Bcybr47.\u200Bglobaliconpack.\u200Bsamsung. SELinux may block access on some systems.</string>
     <string name="general_mode_providerMode">Provider mode</string>
     <string name="general_mode_providerMode_summary">This app supplies data to hooked apps and needs to run in the background.</string>
     <string name="general_mode_localMode">Local mode</string>
@@ -45,21 +45,25 @@
     <string name="iconPack_iconPackShape_color">Shape color</string>
     <string name="iconPack_iconPackEnableUpon">Enable foreground</string>
 
-    <string name="pixel_settings">Pixel</string>
-    <string name="pixel_pixelLauncherPackage">Launcher package name</string>
-    <string name="pixel_pixelLauncherPackage_summary">Used to identify a launcher 3 based launcher, but the features below are not guaranteed.</string>
-    <string name="pixel_noShadow">Remove shadow underneath</string>
-    <string name="pixel_noShadow_summary">Remove the shadow generated for system icon mask.</string>
-    <string name="pixel_forceLoadClockAndCalendar">Force load clock and calendar icon</string>
-    <string name="pixel_clockUseFallbackMask">Clock uses fallback mask</string>
-    <string name="pixel_disableClockSeconds">Disable clock seconds</string>
-    <string name="pixel_forceActivityIconForTask">Force load activity icon for task</string>
-    <string name="pixel_forceActivityIconForTask_summary">Some apps set a task icon when running. Force load activity icon no matter what.</string>
-    <string name="pixel_reloadIconOnThemeChange">Reload icon on theme change</string>
-    <string name="pixel_reloadIconOnThemeChange_summary">E.g. day/night mode change.</string>
+    <string name="samsung_settings">Samsung</string>
+    <string name="samsung_noIconTray">Remove icon tray</string>
+    <string name="samsung_noIconTray_summary">Show pack icons without the One UI tray, Theme Park icons or palette colours. Apps the pack does not cover are left alone.</string>
+    <string name="samsung_noShadow">Remove shadow underneath</string>
+    <string name="samsung_noShadow_summary">Remove the shadow generated for system icon mask.</string>
+    <string name="samsung_home">Use the icon pack in One UI Home</string>
+    <string name="samsung_home_summary">Home screen, apps screen, folders, Recents and edge panels. Turn this off to keep Theme Park or the stock icons there.</string>
+    <string name="samsung_liveIcons">Live clock and calendar</string>
+    <string name="samsung_liveIcons_summary">Keep the time on the Samsung Clock icon and the day on calendar icons up to date, if the pack supports it. Needs "Remove icon tray".</string>
+    <string name="samsung_notificationIcon">Pack icons for system notifications</string>
+    <string name="samsung_notificationIcon_summary">Also replace the small icon of notifications from USB, Shell, LSPosed and other system packages. Needs "Show app icon in notifications" in One UI.</string>
+    <string name="samsung_notificationFallback">Use the "android" icon as fallback</string>
+    <string name="samsung_notificationFallback_summary">System packages without an icon use the one chosen for the package "android".</string>
+    <string name="samsung_mapping">Choose icons for system packages</string>
+    <string name="samsung_mapping_summary">Search for a package such as android or com.android.shell, tap it, then tap its icon at the top. Not available in local mode.</string>
+    <string name="samsung_restartHint">Use the restart items in the menu after changing anything here.</string>
 
     <string name="mainMenu_restartSystemUI">Restart SystemUI</string>
-    <string name="mainMenu_restartLauncher">Clear DB &amp; Restart Pixel Launcher</string>
+    <string name="mainMenu_restartLauncher">Clear Icon Cache &amp; Restart One UI Home</string>
     <string name="mainMenu_restartOthers">Restart Others</string>
     <string name="mainMenu_openCrowdin">Help with localization</string>
     <string name="mainMenu_openGithub">Github</string>

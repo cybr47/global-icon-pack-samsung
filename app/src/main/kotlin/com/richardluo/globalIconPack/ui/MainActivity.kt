@@ -99,6 +99,13 @@ import me.zhanghai.compose.preference.Preferences
 import me.zhanghai.compose.preference.ProvidePreferenceLocals
 import me.zhanghai.compose.preference.rememberPreferenceState
 
+// Icon packs only know the action of the original app
+private val applyIconPackActions =
+  setOf(
+    "${BuildConfig.APPLICATION_ID}.APPLY_ICON_PACK",
+    "com.richardluo.globalIconPack.APPLY_ICON_PACK",
+  )
+
 class MainActivity : ComponentActivity() {
   private val vm: MainVM by viewModels()
 
@@ -154,7 +161,7 @@ class MainActivity : ComponentActivity() {
     val prefFlow = vm.prefFlow
     if (
       vm.sharedPrefFlow.value != null &&
-        intent.action == "${BuildConfig.APPLICATION_ID}.APPLY_ICON_PACK"
+        intent.action in applyIconPackActions
     ) {
       prefFlow.update {
         it.toMutablePreferences().apply {
@@ -197,8 +204,8 @@ class MainActivity : ComponentActivity() {
         Page(getString(R.string.iconPack_settings), Icons.Outlined.Backpack) {
           MainPreference.IconPack(contentPadding = it)
         },
-        Page(getString(R.string.pixel_settings), Icons.Outlined.PhoneAndroid) {
-          MainPreference.Pixel(contentPadding = it)
+        Page(getString(R.string.samsung_settings), Icons.Outlined.PhoneAndroid) {
+          MainPreference.Samsung(contentPadding = it)
         },
       )
     }

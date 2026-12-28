@@ -27,13 +27,10 @@
     <string name="iconPack_overrideIconFallback">覆蓋回退選項</string>
     <string name="iconPack_overrideIconFallback_summary">為回退選項使用新值。</string>
     <string name="iconPack_iconPackScale">縮放</string>
-    <string name="pixel_pixelLauncherPackage">啟動器包名</string>
-    <string name="pixel_pixelLauncherPackage_summary">用於識別基於 launcher 3 的啟動器，但以下功能不保證正常工作。</string>
-    <string name="pixel_noShadow">移除下方的陰影</string>
-    <string name="pixel_noShadow_summary">刪除系統圖標遮罩生成的陰影。</string>
-    <string name="pixel_forceLoadClockAndCalendar">強制載入時鐘和日曆圖示</string>
+    <string name="samsung_noShadow">移除下方的陰影</string>
+    <string name="samsung_noShadow_summary">刪除系統圖標遮罩生成的陰影。</string>
     <string name="mainMenu_restartSystemUI">重啟系統 UI</string>
-    <string name="mainMenu_restartLauncher">清除 DB &amp; 重啟 Pixel 啟動器</string>
+    <string name="mainMenu_restartLauncher">清除 DB &amp; 重啟 One UI Home</string>
     <string name="mainMenu_restartOthers">重啟其他app</string>
     <string name="mainMenu_openCrowdin">協助本地化</string>
     <string name="mainMenu_buyMeACoffee">贊助一杯咖啡</string>

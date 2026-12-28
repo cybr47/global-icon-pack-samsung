@@ -7,7 +7,7 @@
     <string name="general_settings">Général</string>
     <string name="general_mode">Mode</string>
     <string name="general_mode_shareMode">Mode Partage</string>
-    <string name="general_mode_shareMode_summary">Charger depuis une base de données partagée à /data/misc/com.\u200Brichardluo.\u200BglobalIconPack. SELinux peut bloquer l\'accès sur certains systèmes.</string>
+    <string name="general_mode_shareMode_summary">Charger depuis une base de données partagée à /data/misc/io.\u200Bgithub.\u200Bcybr47.\u200Bglobaliconpack.\u200Bsamsung. SELinux peut bloquer l\'accès sur certains systèmes.</string>
     <string name="general_mode_providerMode">Mode Fournisseur</string>
     <string name="general_mode_providerMode_summary">Cette application fournit des données aux applications accrochées et a besoin de s\'exécuter en arrière-plan.</string>
     <string name="general_mode_localMode">Mode Local</string>
@@ -36,15 +36,9 @@
     <string name="iconPack_iconPackShape">Forme</string>
     <string name="iconPack_iconPackShape_customize">Personnaliser</string>
     <string name="iconPack_iconPackEnableUpon">Activer l\'avant-plan</string>
-    <string name="pixel_settings">Pixel</string>
-    <string name="pixel_pixelLauncherPackage">Nom du package du lanceur</string>
-    <string name="pixel_pixelLauncherPackage_summary">Utilisé pour identifier un lanceur basé sur le lanceur 3, mais les fonctionnalités ci-dessous ne sont pas garanties.</string>
-    <string name="pixel_noShadow">Retirer l\'ombre en dessous</string>
-    <string name="pixel_forceLoadClockAndCalendar">Forcer le chargement de l\'horloge et de l\'icône du calendrier</string>
-    <string name="pixel_forceActivityIconForTask">Forcer le chargement de l\'icône d\'activité pour la tâche</string>
-    <string name="pixel_forceActivityIconForTask_summary">Certaines applications définissent une icône de tâche en cours d\'exécution. Forcer le chargement de l\'icône d\'activité quoi qu\'il arrive.</string>
+    <string name="samsung_noShadow">Retirer l\'ombre en dessous</string>
     <string name="mainMenu_restartSystemUI">Redémarrez SystemUI</string>
-    <string name="mainMenu_restartLauncher">Vider la base de données &amp; Redémarrer le lanceur de pixels</string>
+    <string name="mainMenu_restartLauncher">Vider la base de données &amp; Redémarrer One UI Home</string>
     <string name="mainMenu_openCrowdin">Contribuer à la traduction</string>
     <string name="mainMenu_openGithub">GitHub</string>
     <string name="mainMenu_buyMeACoffee">Offrez-moi un café</string>
