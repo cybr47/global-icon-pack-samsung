@@ -27,6 +27,7 @@ fallback instead.
   Upstream only shapes icons the pack does not have.
 * If the database can't be opened, the shape is applied anyway, only the picked icons are missing.
 * The icon chooser asks for a pack first, as there is no current one.
+* Applying an icon pack from outside, with `APPLY_ICON_PACK`, turns the mode off.
 
 ## Icon fallback and icon variants
 * With a chosen shape and a scale of 1 or more, adaptive icons are no longer cut to the system's shape
@@ -49,6 +50,8 @@ fallback instead.
   * The live stock icons of Samsung Clock, Calendar and Weather are still used if the pack has none.
   * Archived apps and icons set by Knox take One UI's own path.
   * Up to 0.6.6 apps the pack does not cover were left to One UI and Theme Park.
+* If loading an icon of the pack fails, for example because the pack was uninstalled, it is logged and
+  the app does not crash.
 * Calendar icons of the pack are not taken from the package manager's cache, which would keep the
   day they were first loaded on.
 
@@ -97,8 +100,10 @@ on top. The switch "Use the icon pack in One UI Home" leaves the process alone c
 ## Project
 * The release workflow no longer publishes to the original module's LSPosed repository. It is skipped
   while the repository has no signing key.
-* Debug builds don't need `keystore.properties`.
+* Debug builds don't need `keystore.properties`. They also run when the build files change.
 * The Crowdin workflows only run in the original repository, the translations belong to it.
+* Added `CLAUDE.md` (project overview, rules, status) and `docs/ICON-PACK-NOTES.md` (how icons are
+  matched and what an icon pack needs).
 
 ## Not verified on the reference firmware
 The share sheet, permission dialogs, Device care, Digital Wellbeing, Finder and Settings search use
