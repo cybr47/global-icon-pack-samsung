@@ -99,7 +99,8 @@ on top. The switch "Use the icon pack in One UI Home" leaves the process alone c
 
 ## Project
 * The release workflow no longer publishes to the original module's LSPosed repository. It is skipped
-  while the repository has no signing key.
+  while the repository has no signing key. The key file is in the secret `KEYSTORE_BASE64`, upstream calls
+  it `KEYSTORE`.
 * Debug builds don't need `keystore.properties`. They also run when the build files change.
 * The Crowdin workflows only run in the original repository, the translations belong to it.
 * Added `CLAUDE.md` (project overview, rules, status) and `docs/ICON-PACK-NOTES.md` (how icons are

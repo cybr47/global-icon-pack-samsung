@@ -13,3 +13,8 @@ local.properties
 /app/release/*
 /.android/
 /.gradle-home/
+# Signing key
+*.jks
+*.keystore
+*.jks.b64
+/gip-samsung-signing.txt

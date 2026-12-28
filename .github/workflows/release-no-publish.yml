@@ -19,13 +19,13 @@ jobs:
 
       - name: Write sign info
         env:
-          KEYSTORE: ${{ secrets.KEYSTORE }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE" ]; then
-            echo "::error::Add the secrets KEYSTORE, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD to sign the APK"
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Add the secrets KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD to sign the APK"
             exit 1
           fi
           {
@@ -34,7 +34,12 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
             echo "storeFile=$GITHUB_WORKSPACE/key.jks"
           } > keystore.properties
-          echo "$KEYSTORE" | base64 --decode > key.jks
+          echo "$KEYSTORE_BASE64" | base64 --decode --ignore-garbage > key.jks
+          # Fail here, with a clear message, if one of the secrets is wrong
+          if ! keytool -list -keystore key.jks -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" > /dev/null; then
+            echo "::error::Can't open the key. Check KEYSTORE_BASE64, KEYSTORE_PASSWORD and KEY_ALIAS"
+            exit 1
+          fi
 
       - name: Build with Gradle
         run: chmod +x gradlew && ./gradlew assembleRelease

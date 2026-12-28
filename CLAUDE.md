@@ -60,14 +60,17 @@ The release build is signed with the key named in `keystore.properties` (gitigno
 
 * An update installs over the app on the phone only with the same key. SHA-256 of its certificate:
   `a7c33285bff945746649c9e8f36f1828f360d99b4e4582684439ff7e765151d0`. Check with
-  `apksigner verify --print-certs`. The key is not in the repository, ask the user for it. Never create a
-  new one silently: the user would have to uninstall and lose all settings.
+  `apksigner verify --print-certs`. Never create a new key: the user would have to uninstall and lose all
+  settings.
+* **The key lives only in the GitHub Actions secrets and with the user, never in the repository.** The
+  secrets can't be read back. Without the key, let Release CI build the signed APK, or ask the user for
+  it. Never print, commit or upload the key or its passwords.
 * Raise the version in `version.properties` for every APK handed to the user.
 * R8 is on. Classes that are only reached by reflection need a rule in `app/proguard-rules.pro`.
 
 GitHub Actions: **Debug CI** builds on code changes in `master`. **Release CI** runs when
-`version.properties` changes and publishes a pre-release. It skips itself until the secrets `KEYSTORE`
-(base64), `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` exist.
+`version.properties` changes and publishes a pre-release. It skips itself until the secrets
+`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` exist.
 
 ## Testing
 There are no tests in the repository. Drawing and database code can be checked with a throwaway
@@ -96,7 +99,7 @@ Built, but not confirmed on the phone:
 * Pack icons for system notifications (USB, Shell, LSPosed).
 
 Open:
-* Release CI needs the four secrets. Signing and publishing there have never run.
+* The user adds the four secrets for Release CI. Publishing there has never run.
 * Share sheet, permission dialogs, Device care, Digital Wellbeing, Finder and Settings search only use the
   general hooks. Their code was not available.
 * Next: work on an icon pack, starting from `docs/ICON-PACK-NOTES.md`.
