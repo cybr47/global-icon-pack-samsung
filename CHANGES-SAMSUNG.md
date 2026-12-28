@@ -31,6 +31,8 @@ fallback instead.
 ## Icon fallback and icon variants
 * With a chosen shape and a scale of 1 or more, adaptive icons are no longer cut to the system's shape
   before they are cut to the chosen one. Their corners were missing in larger shapes.
+* The shape colour is filled in before an icon is cut to the chosen shape, not after. It used to show
+  as a thin light line around dark icons.
 * The hands of a clock icon are found in shaped icons as well.
 * Apps may see all packs that icons were picked from, not only the selected one
   (`BypassQueryPackage`). The app keeps the list, system_server only looks it up.

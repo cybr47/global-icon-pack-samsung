@@ -58,6 +58,9 @@ class PathDrawable(private val state: CState) : Drawable() {
       strokeWidth = 6f
     }
 
+  val color
+    get() = state.color
+
   private val pathScaled = Path()
   private var lastBounds: Rect = Rect()
 

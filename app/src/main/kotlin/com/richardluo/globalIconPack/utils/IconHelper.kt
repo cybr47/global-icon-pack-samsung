@@ -212,6 +212,11 @@ object IconHelper {
     clipRect(bounds)
     drawBaseIcon()
 
+    // The chosen shape is both back and mask. Fill behind the icon before cutting, if both had their
+    // own smooth edge the back would shine through around the icon.
+    val shapeColor = if (mask is PathDrawable) (back as? PathDrawable)?.color else null
+    shapeColor?.let { drawColor(it, PorterDuff.Mode.DST_OVER) }
+
     mask?.let {
       paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OUT)
       drawBitmap(
@@ -227,7 +232,7 @@ object IconHelper {
       drawBitmap(it.toBitmap(bounds.width(), bounds.height()), null, bounds, paint)
     }
 
-    back?.let {
+    if (shapeColor == null) back?.let {
       paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OVER)
       drawBitmap(it.toBitmap(bounds.width(), bounds.height()), null, bounds, paint)
     }
