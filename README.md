@@ -1,6 +1,16 @@
  <img width="200" height="200" style="display: block; border-radius: 9999px;" src="metadata/en-US/images/icon.png">
 
-# Global Icon Pack
+# Global Icon Pack for Samsung
+> [!IMPORTANT]
+> This is an unofficial fork of [Global Icon Pack](https://github.com/RichardLuo0/global-icon-pack-android) by [RichardLuo0](https://github.com/RichardLuo0), made for **Samsung One UI**. It targets One UI 9 (Android 17) and is not meant for other ROMs, use the original there. All credit for the module goes to its author and contributors. Please report problems with this fork here, not to the original project.
+>
+> * What differs from the original: [CHANGES-SAMSUNG.md](CHANGES-SAMSUNG.md)
+> * The application ID is `io.github.cybr47.globaliconpack.samsung`. Uninstall or disable the original module first, the two must not be active together.
+> * Share mode needs the [GIP_FIX.zip](GIP_FIX.zip) of this fork. It replaces the original one.
+> * License: GPL-3.0, same as the original.
+
+The rest of this page is the original README. Its download links are for the original app.
+
 An Xposed module for applying icon packs globally
 
 ![GitHub Repo stars](https://img.shields.io/github/stars/RichardLuo0/global-icon-pack-android?style=for-the-badge&color=%23FF9800)
@@ -33,12 +43,12 @@ This module is designed to extend the icon packs throughout the entire system.
 4. Open Global Icon Pack, choose an icon pack.
 5. If you are using a launcher other than pixel launcher, change the launcher package name on the third page.
 6. Open the three dot menu, click each of `Restart xxx`.
-7. If you are using share mode with SELinux enabled, you will most likely need to flash [GIP_FIX.zip](https://github.com/RichardLuo0/global-icon-pack-android/raw/refs/heads/master/GIP_FIX.zip) to ensure SELinux permissions work properly.
+7. If you are using share mode with SELinux enabled, you will most likely need to flash [GIP_FIX.zip](GIP_FIX.zip) to ensure SELinux permissions work properly.
 
 ## Notes
 ### Modes
 * Use share mode whenever possible. The provider mode serves as a fallback if share mode doesn't work. Local mode is only reserved for testing and you can't use icon variants with this mode (However it maybe faster if there are only a few icon records).
-* If you are using share mode, after uninstallation, you must remove `/data/misc/com.richardluo.globalIconPack/iconPack.db` manually.
+* If you are using share mode, after uninstallation, you must remove `/data/misc/io.github.cybr47.globaliconpack.samsung/iconPack.db` manually.
 * Sometimes system update may reset the permissions of share mode database. It is recommended that you deselect apps in LSPosed, after the update, select them again, and open GIP at least once (to setup the permissions), then click each of `Restart xxx`.
 * System update may also break the splash screen. The icons on it may be so large that they appear to be clipped. Go to lsposed, locate System UI, long press it and select reoptimize, then restart System UI. The splash screen should return to normal.
 ### Tips
@@ -53,7 +63,7 @@ This module is designed to extend the icon packs throughout the entire system.
 * You can create a shortcut record by appending `@` to the end of package name, and shortcut id as classname.
 
 ## Known Issues
-* If share mode doesn't work properly, try to install [this magisk module](https://github.com/RichardLuo0/global-icon-pack-android/raw/refs/heads/master/GIP_FIX.zip) created by @Hanhanawa.
+* If share mode doesn't work properly, try to install [this magisk module](GIP_FIX.zip) created by @Hanhanawa.
 * If the launcher is slow to boot or crashes, switch to 'local' mode.
 * If it says "Please ensure the Xposed module has been enabled first" and you have the module enabled already, try to force stop then restart the app.
 * Regardless of the minimum SDK version, you must test compatibility with android versions below 14 by yourself.

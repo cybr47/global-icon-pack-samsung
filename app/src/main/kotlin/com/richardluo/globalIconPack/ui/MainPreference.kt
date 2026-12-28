@@ -46,6 +46,7 @@ import androidx.compose.material.icons.outlined.KeyOff
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Merge
 import androidx.compose.material.icons.outlined.ModeNight
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.PhotoSizeSelectSmall
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.SettingsBackupRestore
@@ -616,6 +617,61 @@ object MainPreference {
         title = { TwoLineText(stringResource(R.string.pixel_reloadIconOnThemeChange)) },
         summary = { TwoLineText(stringResource(R.string.pixel_reloadIconOnThemeChange_summary)) },
       )
+    }
+  }
+
+  @Composable
+  fun Samsung(modifier: Modifier = Modifier, contentPadding: PaddingValues = PaddingValues(0.dp)) {
+    val context = LocalContext.current
+
+    LazyColumn(modifier = modifier, contentPadding = contentPadding) {
+      mySwitchPreference(
+        modifier = { Modifier.singlePreference(it) },
+        icon = { Icon(Icons.Outlined.CropOriginal, Pref.SAMSUNG_NO_ICON_TRAY.key) },
+        key = Pref.SAMSUNG_NO_ICON_TRAY.key,
+        defaultValue = Pref.SAMSUNG_NO_ICON_TRAY.def,
+        title = { TwoLineText(stringResource(R.string.samsung_noIconTray)) },
+        summary = { Text(stringResource(R.string.samsung_noIconTray_summary)) },
+      )
+      spacer()
+      mySwitchPreference(
+        modifier = { Modifier.topPreference(it) },
+        icon = { Icon(Icons.Outlined.Notifications, Pref.SAMSUNG_NOTIFICATION_ICON.key) },
+        key = Pref.SAMSUNG_NOTIFICATION_ICON.key,
+        defaultValue = Pref.SAMSUNG_NOTIFICATION_ICON.def,
+        title = { TwoLineText(stringResource(R.string.samsung_notificationIcon)) },
+        summary = { Text(stringResource(R.string.samsung_notificationIcon_summary)) },
+      )
+      mySwitchPreference(
+        modifier = { Modifier.middlePreference(it) },
+        icon = {},
+        enabled = { it.get(Pref.SAMSUNG_NOTIFICATION_ICON) },
+        key = Pref.SAMSUNG_NOTIFICATION_FALLBACK.key,
+        defaultValue = Pref.SAMSUNG_NOTIFICATION_FALLBACK.def,
+        title = { TwoLineText(stringResource(R.string.samsung_notificationFallback)) },
+        summary = { Text(stringResource(R.string.samsung_notificationFallback_summary)) },
+      )
+      myPreference(
+        modifier = { Modifier.bottomPreference(it) },
+        icon = { Icon(Icons.Outlined.Edit, "samsungMapping") },
+        key = "samsungMapping",
+        enabled = { it.get(Pref.MODE) != MODE_LOCAL && it.get(Pref.ICON_PACK).isNotEmpty() },
+        onClick = {
+          context.startActivity(
+            Intent(context, IconVariantActivity::class.java)
+              .putExtra(IconVariantActivity.EXTRA_SYSTEM_APPS, true)
+          )
+        },
+        title = { TwoLineText(stringResource(R.string.samsung_mapping)) },
+        summary = { Text(stringResource(R.string.samsung_mapping_summary)) },
+      )
+      item {
+        Text(
+          stringResource(R.string.samsung_restartHint),
+          modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+          style = MaterialTheme.typography.bodySmall,
+        )
+      }
     }
   }
 

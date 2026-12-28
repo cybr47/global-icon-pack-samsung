@@ -40,6 +40,10 @@ class XposedMain : XposedModule() {
           CalendarAndClockHook(pref.get(Pref.CLOCK_USE_FALLBACK_MASK))
         else null,
         if (pref.get(Pref.RELOAD_ICON_ON_THEME_CHANGE)) ReloadIconOnThemeChange() else null,
+        if (pref.get(Pref.SAMSUNG_NO_ICON_TRAY)) SamsungNoIconTray() else null,
+        if (pref.get(Pref.SAMSUNG_NOTIFICATION_ICON))
+          SamsungNotificationIcon(pref.get(Pref.SAMSUNG_NOTIFICATION_FALLBACK))
+        else null,
       )
     hookList.forEach { it.onHookApp(param) }
     when (param.packageName) {

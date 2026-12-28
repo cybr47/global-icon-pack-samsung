@@ -7,7 +7,7 @@
     <string name="general_settings">Główne</string>
     <string name="general_mode">Tryb</string>
     <string name="general_mode_shareMode">Tryb udostępniany</string>
-    <string name="general_mode_shareMode_summary">Ładuj ze współdzielonej bazy danych pod /data/mieć/com.richardluo.globalIconPack. SELinux może zapobiegać dostępu na niektórych systemach.</string>
+    <string name="general_mode_shareMode_summary">Ładuj ze współdzielonej bazy danych pod /data/mieć/io.\u200Bgithub.\u200Bcybr47.\u200Bglobaliconpack.\u200Bsamsung. SELinux może zapobiegać dostępu na niektórych systemach.</string>
     <string name="general_mode_providerMode">Tryb providera</string>
     <string name="general_mode_providerMode_summary">Aplikacja podaje dane zhookowanym aplikacjom I musi działać w tle.</string>
 </resources>

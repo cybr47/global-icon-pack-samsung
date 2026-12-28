@@ -29,11 +29,11 @@ extensions.configure<ApplicationExtension> {
   val patch = versionProps["patchVersion"].toString().toInt()
 
   defaultConfig {
-    applicationId = "com.richardluo.globalIconPack"
+    applicationId = "io.github.cybr47.globaliconpack.samsung"
     minSdk = 27
     targetSdk = 37
     versionCode = major * 10000 + minor * 100 + patch
-    versionName = "$major.$minor.$patch"
+    versionName = "$major.$minor.$patch-samsung"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

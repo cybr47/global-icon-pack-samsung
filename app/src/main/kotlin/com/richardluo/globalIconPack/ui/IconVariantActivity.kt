@@ -75,6 +75,7 @@ import com.richardluo.globalIconPack.ui.components.clearFocusOnScroll
 import com.richardluo.globalIconPack.ui.components.fabHeight
 import com.richardluo.globalIconPack.ui.components.fabsBottomSpacing
 import com.richardluo.globalIconPack.ui.state.rememberAutoFillState
+import com.richardluo.globalIconPack.ui.viewModel.IAppsFilter
 import com.richardluo.globalIconPack.ui.viewModel.IconVariantVM
 import com.richardluo.globalIconPack.utils.consumable
 import com.richardluo.globalIconPack.utils.getValue
@@ -86,6 +87,11 @@ import kotlin.time.Duration.Companion.milliseconds
 @Serializable private object IconVariantActivityNavKey : NavKey
 
 class IconVariantActivity : ComponentActivity() {
+  companion object {
+    /** Start with the system apps instead of the user apps */
+    const val EXTRA_SYSTEM_APPS = "systemApps"
+  }
+
   private val vm: IconVariantVM by viewModels()
 
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -97,6 +103,9 @@ class IconVariantActivity : ComponentActivity() {
         finish()
         return
       }
+
+    if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_SYSTEM_APPS, false))
+      vm.filterType.value = IAppsFilter.Type.System
 
     setContent {
       SampleTheme {

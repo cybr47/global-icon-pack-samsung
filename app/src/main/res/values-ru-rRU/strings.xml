@@ -7,7 +7,7 @@
     <string name="general_settings">Основные</string>
     <string name="general_mode">Режим</string>
     <string name="general_mode_shareMode">Режим общего доступа</string>
-    <string name="general_mode_shareMode_summary">Загрузка с общей базы данных из /data/misc/com.\u200Brichardluo.\u200BglobalIconPack. SELinux может блокировать доступ на некоторых системах.</string>
+    <string name="general_mode_shareMode_summary">Загрузка с общей базы данных из /data/misc/io.\u200Bgithub.\u200Bcybr47.\u200Bglobaliconpack.\u200Bsamsung. SELinux может блокировать доступ на некоторых системах.</string>
     <string name="general_mode_providerMode">Режим поставщика</string>
     <string name="general_mode_providerMode_summary">Приложение предоставляет данные для подключенных приложений и должно работать в фоновом режиме.</string>
     <string name="general_mode_localMode">Локальный режим</string>

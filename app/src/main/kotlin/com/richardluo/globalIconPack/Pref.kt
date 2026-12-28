@@ -38,6 +38,11 @@ object Pref {
   val DISABLE_CLOCK_SECONDS = "disableClockSeconds" defaultTo true
   val FORCE_ACTIVITY_ICON_FOR_TASK = "forceActivityIconForTask" defaultTo false
   val RELOAD_ICON_ON_THEME_CHANGE = "reloadIconOnThemeChange" defaultTo false
+
+  // Samsung fork
+  val SAMSUNG_NO_ICON_TRAY = "samsungNoIconTray" defaultTo true
+  val SAMSUNG_NOTIFICATION_ICON = "samsungNotificationIcon" defaultTo true
+  val SAMSUNG_NOTIFICATION_FALLBACK = "samsungNotificationFallback" defaultTo true
 }
 
 object AppPref {

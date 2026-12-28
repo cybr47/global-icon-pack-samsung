@@ -124,7 +124,7 @@ fun MainDropdownMenu(snackbarState: SnackbarHostState) {
         context.startActivity(
           Intent(
             Intent.ACTION_VIEW,
-            "https://github.com/RichardLuo0/global-icon-pack-android".toUri(),
+            "https://github.com/cybr47/global-icon-pack-samsung".toUri(),
           )
         )
         expand = false

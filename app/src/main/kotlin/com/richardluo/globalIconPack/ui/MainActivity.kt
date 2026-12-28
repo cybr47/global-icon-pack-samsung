@@ -29,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Backpack
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.FilledTonalToggleButton
@@ -99,6 +100,13 @@ import me.zhanghai.compose.preference.Preferences
 import me.zhanghai.compose.preference.ProvidePreferenceLocals
 import me.zhanghai.compose.preference.rememberPreferenceState
 
+// Icon packs only know the action of the original app
+private val applyIconPackActions =
+  setOf(
+    "${BuildConfig.APPLICATION_ID}.APPLY_ICON_PACK",
+    "com.richardluo.globalIconPack.APPLY_ICON_PACK",
+  )
+
 class MainActivity : ComponentActivity() {
   private val vm: MainVM by viewModels()
 
@@ -154,7 +162,7 @@ class MainActivity : ComponentActivity() {
     val prefFlow = vm.prefFlow
     if (
       vm.sharedPrefFlow.value != null &&
-        intent.action == "${BuildConfig.APPLICATION_ID}.APPLY_ICON_PACK"
+        intent.action in applyIconPackActions
     ) {
       prefFlow.update {
         it.toMutablePreferences().apply {
@@ -199,6 +207,9 @@ class MainActivity : ComponentActivity() {
         },
         Page(getString(R.string.pixel_settings), Icons.Outlined.PhoneAndroid) {
           MainPreference.Pixel(contentPadding = it)
+        },
+        Page(getString(R.string.samsung_settings), Icons.Outlined.Notifications) {
+          MainPreference.Samsung(contentPadding = it)
         },
       )
     }
@@ -301,7 +312,7 @@ class MainActivity : ComponentActivity() {
               FilledTonalToggleButton(
                 checked,
                 { coroutineScope.launch { pagerState.animateScrollToPage(i) } },
-                modifier = Modifier.padding(horizontal = 6.dp),
+                modifier = Modifier.padding(horizontal = 3.dp),
               ) {
                 Icon(page.icon, contentDescription = page.name)
                 AnimatedVisibility(

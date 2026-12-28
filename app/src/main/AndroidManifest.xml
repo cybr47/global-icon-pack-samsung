@@ -42,6 +42,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <intent-filter>
+                <action android:name="${applicationId}.APPLY_ICON_PACK" />
+                <!-- Icon packs only know the action of the original app -->
                 <action android:name="com.richardluo.globalIconPack.APPLY_ICON_PACK" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
@@ -63,13 +65,13 @@
 
         <provider
             android:name=".iconPack.IconPackProvider"
-            android:authorities="com.richardluo.globalIconPack.IconPackProvider"
+            android:authorities="${applicationId}.IconPackProvider"
             android:directBootAware="true"
             android:exported="true"
             tools:ignore="ExportedContentProvider" />
         <provider
             android:name="io.github.libxposed.service.XposedProvider"
-            android:authorities="com.richardluo.globalIconPack.XposedService"
+            android:authorities="${applicationId}.XposedService"
             android:directBootAware="true"
             android:exported="true"
             tools:ignore="ExportedContentProvider"
