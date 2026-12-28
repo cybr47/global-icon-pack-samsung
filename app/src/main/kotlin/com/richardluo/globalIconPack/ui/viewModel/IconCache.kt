@@ -15,6 +15,8 @@ import com.richardluo.globalIconPack.R
 import com.richardluo.globalIconPack.iconPack.model.IconEntry
 import com.richardluo.globalIconPack.iconPack.model.IconFallback
 import com.richardluo.globalIconPack.iconPack.model.IconPackConfig
+import com.richardluo.globalIconPack.iconPack.model.packIconShape
+import com.richardluo.globalIconPack.iconPack.source.shapePackIcon
 import com.richardluo.globalIconPack.ui.components.StaticImageHolder
 import com.richardluo.globalIconPack.ui.model.ActivityCompInfo
 import com.richardluo.globalIconPack.ui.model.AppCompInfo
@@ -102,12 +104,15 @@ class IconCache(private val context: Application, factor: Int = 4) : ComponentCa
   fun getShapedPackIcon(entry: IconEntryWithPack) =
     bitmapCache["${entry.pack.pack}/shaped/${entry.entry.name}"]
 
-  /** The pack icon as it looks in shape only mode. */
+  /** The pack icon as it looks in shape only mode, or with "Apply shape to icon pack icons". */
   suspend fun loadShapedPackIcon(entry: IconEntryWithPack, config: IconPackConfig) =
     bitmapCache.getOrPut("${entry.pack.pack}/shaped/${entry.entry.name}", taskMap) {
       CoroutineScope(Dispatchers.IO).async {
         entry.pack.getIconNotAdaptive(entry.entry, 0)?.let {
-          IconPack.genIconFrom(entry.pack.res, it, null, config).toSafeBitmap().asImageBitmap()
+          val icon =
+            if (config.shapeOnly) IconPack.genIconFrom(entry.pack.res, it, null, config)
+            else shapePackIcon(it, config.packIconShape())
+          icon.toSafeBitmap().asImageBitmap()
         } ?: emptyImageBitmap
       }
     }

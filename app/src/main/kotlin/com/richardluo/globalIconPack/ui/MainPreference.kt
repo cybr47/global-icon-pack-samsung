@@ -308,7 +308,7 @@ object MainPreference {
         summary = { TwoLineText(stringResource(R.string.iconPack_iconVariant_summary)) },
       )
       spacer()
-      fallbackPref(context)
+      fallbackPref(context, hasPackIcons = true)
     }
   }
 
@@ -335,6 +335,11 @@ object MainPreference {
         "Superellipse",
         SUPERELLIPSE_SHAPE,
       ),
+      // config_icon_mask of One UI 9
+      Mask(
+        "One UI squircle",
+        "M99,50C99,6.935,77.063,1,50,1C22.935,1,1,6.935,1,50c0,43.063,21.935,49,49,49C77.063,99,99,93.063,99,50z",
+      ),
       Mask(
         "Teardrops",
         "M50 0C22.4 0 0 22.4 0 50s22.4 50 50 50H88c6.6 0 12-5.4 12-12V50C100 22.4 77.6 0 50 0Z",
@@ -348,7 +353,8 @@ object MainPreference {
     LazyColumn(modifier = modifier, state = state) { fallbackPref(context) }
   }
 
-  fun LazyListScope.fallbackPref(context: Context) {
+  /** @param hasPackIcons show the settings for the pack's own icons, not only for generated ones */
+  fun LazyListScope.fallbackPref(context: Context, hasPackIcons: Boolean = false) {
     mySwitchPreference(
       modifier = { Modifier.topPreference(it) },
       icon = { Icon(Icons.Outlined.SettingsBackupRestore, Pref.ICON_FALLBACK.key) },
@@ -550,6 +556,21 @@ object MainPreference {
         }
       }
     }
+    if (hasPackIcons)
+      mySwitchPreference(
+        modifier = { Modifier.middlePreference(it) },
+        icon = {},
+        // Always on in shape only mode
+        enabled = {
+          !it.get(Pref.SHAPE_ONLY) &&
+            overridesFallback(it) &&
+            it.get(Pref.ICON_PACK_SHAPE).isNotEmpty()
+        },
+        key = Pref.SHAPE_PACK_ICONS.key,
+        defaultValue = Pref.SHAPE_PACK_ICONS.def,
+        title = { TwoLineText(stringResource(R.string.iconPack_shapePackIcons)) },
+        summary = { Text(stringResource(R.string.iconPack_shapePackIcons_summary)) },
+      )
     mySwitchPreference(
       modifier = { Modifier.bottomPreference(it) },
       icon = { Icon(Icons.Outlined.FlipToFront, Pref.ICON_PACK_ENABLE_UPON.key) },

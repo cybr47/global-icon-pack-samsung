@@ -47,6 +47,8 @@ class RemoteSource(
 ) : Source, ResourceOwner(context, pack) {
   private val iconPackAsFallback = config.iconPackAsFallback
   override val shapeAllIcons = config.shapeOnly
+  override val packIconShape
+    get() = fallbackOwner.packIconShape
 
   private val indexMap = mutableMapOf<ComponentName, Int?>()
   private val iconEntryList = Collections.synchronizedList(mutableListOf<IconResolver>())

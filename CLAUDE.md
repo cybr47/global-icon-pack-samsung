@@ -85,12 +85,14 @@ The user installs the APK over the old one and reports back with screenshots:
    icons show edge problems best.
 4. If something is wrong: name of the app and the LSPosed log.
 
-## Status (0.7.1)
+## Status (0.7.2)
 Confirmed by the user on the phone:
 * The first builds worked in general.
 * Shape only mode, and the light ring around icons is gone (0.7.1).
 
 Built, but not confirmed on the phone:
+* The shape on adaptive icons of the pack, and the "One UI squircle" shape (0.7.2). The drawing was checked
+  off the phone with the Pixel icon pack, the hooks were not.
 * No tray on apps the selected pack does not cover (Firefox, Google Docs, Gemini, Discord). In 0.6.6 they
   still had it. The exact cause was not found, the fix returns these icons before any tray code runs.
 * Recents and the open and close animation with shaped icons.
@@ -106,5 +108,6 @@ Open:
 
 Known limits:
 * With "Remove icon tray" on, Theme Park icons and palette colours are gone for uncovered apps too.
-* With a fallback scale below 1, icons keep the One UI outline inside the shape.
+* With a fallback scale below 1, icons of apps the pack does not cover keep the One UI outline inside the
+  shape, unless "Scale only the foreground" is on.
 * Local mode has no icons for single apps.

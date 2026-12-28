@@ -61,3 +61,18 @@ fun IconFallback?.withConfig(config: IconPackConfig) =
       config.shape != null,
     )
   else null
+
+/**
+ * What is applied to adaptive icons of the pack: the chosen shape, its colour and the scale. The
+ * pack's own back, mask and upon are left out, they are made for apps the pack doesn't cover.
+ */
+fun IconPackConfig.packIconShape(): IconFallback? {
+  if (!shapesPackIcons) return null
+  val config =
+    copy(
+      enableUpon = false,
+      // A smaller background would show its own outline inside the shape
+      scaleOnlyForeground = scaleOnlyForeground || (scale ?: 1f) < 1f,
+    )
+  return IconFallback(FallbackSettings.EMPTY, { null }, config)
+}

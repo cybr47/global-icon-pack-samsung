@@ -5,6 +5,7 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageItemInfo
 import android.content.pm.ShortcutInfo
 import android.content.res.Resources
+import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import com.richardluo.globalIconPack.iconPack.model.IconEntry
 import com.richardluo.globalIconPack.iconPack.model.IconFallback
@@ -15,6 +16,10 @@ interface Source {
   /** Icons from an icon pack get the shape of the fallback as well, not only the generated ones. */
   val shapeAllIcons: Boolean
     get() = false
+
+  /** The shape for adaptive icons from an icon pack, null to leave them as they are. */
+  val packIconShape: IconFallback?
+    get() = null
 
   fun updateResources()
 
@@ -29,10 +34,13 @@ interface Source {
   context(xposed: XposedInterface)
   fun getIconNotAdaptive(entry: IconEntry, iconDpi: Int = 0): Drawable?
 
+  /** @param now move the hands of a clock icon to the current time */
   context(xposed: XposedInterface)
-  fun getIcon(entry: IconEntry, iconDpi: Int = 0) =
+  fun getIcon(entry: IconEntry, iconDpi: Int = 0, now: Boolean = false) =
     getIconNotAdaptive(entry, iconDpi)?.let {
-      if (shapeAllIcons) genIconFrom(it) else IconHelper.makeAdaptive(it)
+      // Before the icon is shaped, or copies of the shaped icon would show the default time
+      if (now) entry.setTimeToNow(it)
+      if (shapeAllIcons) genIconFrom(it) else shapePackIcon(it, packIconShape)
     }
 
   context(xposed: XposedInterface)
@@ -64,6 +72,16 @@ fun genIconFrom(res: Resources, baseIcon: Drawable, iconFallback: IconFallback?)
       replaceSystemMask,
     )
   } ?: baseIcon
+
+/**
+ * Cut an icon of the pack to [shape]. Only adaptive icons are made to be cut, the artwork of all
+ * others already has a shape of its own.
+ */
+fun shapePackIcon(icon: Drawable, shape: IconFallback?) =
+  if (shape != null && icon is AdaptiveIconDrawable)
+  // The resources are only used for bitmaps
+  genIconFrom(Resources.getSystem(), icon, shape)
+  else IconHelper.makeAdaptive(icon)
 
 fun maskIconFrom(res: Resources, baseIcon: Drawable, iconMasks: List<Drawable>?) =
   iconMasks?.run {

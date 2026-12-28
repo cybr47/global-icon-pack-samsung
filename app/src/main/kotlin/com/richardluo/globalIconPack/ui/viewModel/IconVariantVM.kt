@@ -87,6 +87,7 @@ class IconVariantVM(context: Application) :
       ?.let { IconFallback(it, iconPack::getIcon, defaultIconPackConfig) }
       ?.orNullIfEmpty()
   private val iconPackConfig = IconPackConfig(WorldPreference.getInApp())
+  private val shapesPackIcons = iconPackConfig.shapeOnly || iconPackConfig.shapesPackIcons
 
   override val updateFlow: Flow<*> = iconPackDB.iconsUpdateFlow
 
@@ -139,13 +140,13 @@ class IconVariantVM(context: Application) :
   override fun getImageHolder(compIcon: AnyCompIcon): ImageHolder =
     object : ImageHolder {
       override fun getImage(): ImageBitmap? =
-        if (compIcon.entry != null && iconPackConfig.shapeOnly)
+        if (compIcon.entry != null && shapesPackIcons)
           fallbackIconCache.getShapedPackIcon(compIcon.entry)
         else if (compIcon.entry != null) iconCache.getPackIcon(compIcon.entry)
         else fallbackIconCache.getFallbackIcon(compIcon.info, iconPack)
 
       override suspend fun loadImage(): ImageBitmap =
-        if (compIcon.entry != null && iconPackConfig.shapeOnly)
+        if (compIcon.entry != null && shapesPackIcons)
           fallbackIconCache.loadShapedPackIcon(compIcon.entry, iconPackConfig)
         else if (compIcon.entry != null) iconCache.loadPackIcon(compIcon.entry)
         else

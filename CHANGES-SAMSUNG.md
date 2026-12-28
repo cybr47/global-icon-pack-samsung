@@ -30,6 +30,15 @@ fallback instead.
 * Applying an icon pack from outside, with `APPLY_ICON_PACK`, turns the mode off.
 
 ## Icon fallback and icon variants
+* New switch "Apply shape to icon pack icons" (`SHAPE_PACK_ICONS`), on by default. With a chosen shape,
+  adaptive icons of the pack are cut to it as well (`Source.packIconShape`, `shapePackIcon()`). Upstream
+  leaves them to the system, so on One UI they kept its squircle while all other icons had the shape.
+  * Only the shape, its colour and the scale are used, never `iconback`, `iconmask`, `iconupon` or
+    `scale` of the pack. With a scale below 1 only the foreground gets smaller.
+  * Other pack icons, such as bitmaps, stay as they are. Their artwork has its own outline.
+  * It happens in `Source.getIcon()`, which every hook uses. The icon variant screen shows it too.
+  * The time is set on a clock icon before it is cut, so that copies of the icon keep it.
+* New shape "One UI squircle", the `config_icon_mask` of One UI 9.
 * With a chosen shape and a scale of 1 or more, adaptive icons are no longer cut to the system's shape
   before they are cut to the chosen one. Their corners were missing in larger shapes.
 * The shape colour is filled in before an icon is cut to the chosen shape, not after. It used to show

@@ -137,12 +137,13 @@ Good to know:
 * Icons are looked up as `drawable`. A `mipmap` is not found.
 * In share and provider mode an entry whose drawable is missing is dropped, and matching goes on as if it
   was not there. Local mode does not check this. Check names for typos before a release.
-* **Adaptive icons** from the pack are drawn with the outline of One UI. **Bitmaps and other drawables** are
+* **Adaptive icons** from the pack are cut to the shape from the settings page, or drawn with the outline of
+  One UI if there is none or "Apply shape to icon pack icons" is off. **Bitmaps and other drawables** are
   shown as they are. For an own outline, use those, not an adaptive icon.
 * With "Remove icon tray" on (default) there is no One UI tray, emboss, palette or night dimming on icons,
   whether the pack covers the app or not.
-* The shape from the settings page is not applied to pack icons, only to apps the pack does not cover. In
-  shape only mode it is applied to every icon.
+* `iconback`, `iconmask`, `iconupon` and `scale` are never applied to icons of the pack, only to apps it does
+  not cover. In shape only mode the shape is applied to every icon.
 * **Clock**: a `LayerDrawable`, or an adaptive icon with one as foreground. The hands are layers that turn
   with their level, as in Launcher3. Hands move only for Samsung Clock (`com.sec.android.app.clockpackage`)
   in One UI Home, once a minute. The second hand is hidden there. Everywhere else the time stands still.

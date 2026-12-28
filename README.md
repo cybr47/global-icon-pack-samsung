@@ -45,6 +45,11 @@ Every app keeps its own icon, cut to one shape. No icon pack is needed.
 
 There is no One UI tray, emboss, shadow, palette colour or night dimming on any of these icons.
 
+### One shape for all icons, with an icon pack
+1. On the second page turn on **Generate fallback icons** and **Override fallback configs**, then choose the **shape**. **One UI squircle** is the shape One UI itself uses.
+2. Keep **Apply shape to icon pack icons** on. The adaptive icons of the pack get the same shape and scale as the apps it does not cover. Pack icons that are plain images keep their own shape. Turn it off to leave all pack icons as they are.
+3. Restart the apps as in step 6 above.
+
 ### The Samsung page
 * **Remove icon tray**: shows icons as they are, without the One UI tray, Theme Park icons, palette colours or night dimming. It works in every selected app. This includes the apps the pack does not cover: they show their stock icon, shaped by the fallback settings on the second page. Without a shape there, the stock icon has the outline of One UI.
 * **Remove shadow underneath**: from the original, for bubbles and some lists in Settings.

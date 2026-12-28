@@ -33,6 +33,8 @@ object Pref {
   val ICON_PACK_SCALE = "iconPackScale" defaultTo 1f
   val ICON_PACK_SHAPE = "iconPackShapeMask" defaultTo ""
   val ICON_PACK_SHAPE_COLOR = "iconPackShapeColor" defaultTo Color.WHITE
+  // Samsung fork: also cut the icons of the pack to the chosen shape
+  val SHAPE_PACK_ICONS = "shapePackIcons" defaultTo true
   val ICON_PACK_ENABLE_UPON = "iconPackEnableUpon" defaultTo true
 
   val NO_SHADOW = "noShadow" defaultTo false

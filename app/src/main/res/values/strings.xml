@@ -43,6 +43,8 @@
     <string name="iconPack_iconPackShape_customize">Customize</string>
     <string name="iconPack_iconPackShape_pathData">Path data 100x100</string>
     <string name="iconPack_iconPackShape_color">Shape color</string>
+    <string name="iconPack_shapePackIcons">Apply shape to icon pack icons</string>
+    <string name="iconPack_shapePackIcons_summary">Cut the adaptive icons of the pack to the chosen shape and scale as well. Other pack icons keep their own shape.</string>
     <string name="iconPack_iconPackEnableUpon">Enable foreground</string>
 
     <string name="samsung_settings">Samsung</string>

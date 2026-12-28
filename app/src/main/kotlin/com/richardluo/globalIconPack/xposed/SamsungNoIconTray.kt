@@ -166,7 +166,7 @@ class SamsungNoIconTray(private val liveIcons: Boolean) : Hook {
         // The package manager would keep yesterday's icon in its cache
         entry.type == IconEntry.Type.Calendar -> sc.getIcon(entry, density)
         entry.type == IconEntry.Type.Clock && liveClock && packageName == CLOCK_PACKAGE ->
-          sc.getIcon(entry, density)?.also { entry.setTimeToNow(it) }
+          sc.getIcon(entry, density, now = true)
         density != 0 -> sc.getIcon(entry, density)
         // Resolved by the hooks in ReplaceIcon and cached by the package manager
         else -> pm.getDrawable(packageName, info.icon, appInfo)

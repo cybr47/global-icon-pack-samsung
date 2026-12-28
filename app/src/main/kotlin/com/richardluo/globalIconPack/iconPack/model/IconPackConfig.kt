@@ -22,7 +22,12 @@ data class IconPackConfig(
   val convertToAdaptive: Boolean = Pref.CONVERT_TO_ADAPTIVE.def,
   /** There is no icon pack. Always use the fallback, with the chosen shape. */
   val shapeOnly: Boolean = Pref.SHAPE_ONLY.def,
+  private val shapePackIcons: Boolean = Pref.SHAPE_PACK_ICONS.def,
 ) {
+  /** Adaptive icons of the pack are cut to the chosen shape, not only the generated ones. */
+  val shapesPackIcons
+    get() = !shapeOnly && shapePackIcons && iconFallback && shape != null
+
   constructor(
     pref: Map<String, Any>
   ) : this(
@@ -43,6 +48,7 @@ data class IconPackConfig(
     pref.get(Pref.NON_ADAPTIVE_SCALE),
     pref.get(Pref.CONVERT_TO_ADAPTIVE),
     pref.get(Pref.SHAPE_ONLY),
+    pref.get(Pref.SHAPE_PACK_ICONS),
   )
 
   @Suppress("UNCHECKED_CAST")

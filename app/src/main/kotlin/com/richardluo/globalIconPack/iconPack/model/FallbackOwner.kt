@@ -12,6 +12,9 @@ class FallbackOwner(
     fallbackSettings ?: if (config.shapeOnly) FallbackSettings.EMPTY else null
   var iconFallback: IconFallback? = null
 
+  /** See [IconPackConfig.packIconShape] */
+  val packIconShape = config.packIconShape()
+
   init {
     rebuild()
   }
