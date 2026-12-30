@@ -13,10 +13,11 @@ import com.richardluo.globalIconPack.iconPack.model.FallbackOwner
 import com.richardluo.globalIconPack.iconPack.model.FallbackSettings
 import com.richardluo.globalIconPack.iconPack.model.IconEntry
 import com.richardluo.globalIconPack.iconPack.model.IconPackConfig
-import com.richardluo.globalIconPack.iconPack.model.loadAppScales
 import com.richardluo.globalIconPack.iconPack.model.IconResolver
+import com.richardluo.globalIconPack.iconPack.model.IconTransform
 import com.richardluo.globalIconPack.iconPack.model.ResourceOwner
 import com.richardluo.globalIconPack.iconPack.model.defaultIconPackConfig
+import com.richardluo.globalIconPack.iconPack.model.loadAppTransforms
 import com.richardluo.globalIconPack.iconPack.useFirstRow
 import com.richardluo.globalIconPack.iconPack.useMapToArray
 import com.richardluo.globalIconPack.utils.AppPreference
@@ -39,7 +40,7 @@ class ShareSource(
 
   private val iconPackAsFallback = config.iconPackAsFallback
   override val shapeAllIcons = config.shapeOnly
-  override val appScales = context(xposed) { loadAppScales(pack) }
+  override val appTransforms = context(xposed) { loadAppTransforms(pack) }
   override val packIconShape
     get() = fallbackOwner.packIconShape
 
@@ -95,11 +96,11 @@ class ShareSource(
             val cn = getComponentName(cn.packageName)
             if (indexMap.contains(cn)) indexMap[cn]
             else {
-              iconEntryList.add(IconResolver.from(c, getScale(cn.packageName)))
+              iconEntryList.add(IconResolver.from(c, getTransform(cn.packageName)))
               (iconEntryList.size - 1).also { indexMap[cn] = it }
             }
           } else {
-            iconEntryList.add(IconResolver.from(c, getScale(cn.packageName)))
+            iconEntryList.add(IconResolver.from(c, getTransform(cn.packageName)))
             iconEntryList.size - 1
           }
         }
@@ -125,8 +126,8 @@ class ShareSource(
     if (pack.isEmpty()) this else resourcesMap.getOrPut(pack) { ResourceOwner(context, pack) }
 
   context(xposed: XposedInterface)
-  override fun genIconFrom(baseIcon: Drawable, scale: Float) =
-    genIconFrom(res, baseIcon, fallbackOwner.iconFallback, scale)
+  override fun genIconFrom(baseIcon: Drawable, transform: IconTransform) =
+    genIconFrom(res, baseIcon, fallbackOwner.iconFallback, transform)
 
   context(xposed: XposedInterface)
   override fun maskIconFrom(baseIcon: Drawable) =

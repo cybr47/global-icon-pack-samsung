@@ -68,9 +68,9 @@ class ReplaceIcon(
     // Find the drawable corresponding to the replaced icon.
     // The indexes point at the icon resource id and the density in the hooked method arguments,
     // densityIndex is null when the method takes no density.
-    // The app an icon resource belongs to, only needed if single apps have their own scale
+    // The app an icon resource belongs to, only needed if single apps have their own scale or rotation
     fun HookBuilder.ChainProxy.findPackage(resId: Int): String? {
-      if (getSC()?.appScales.isNullOrEmpty()) return null
+      if (getSC()?.appTransforms.isNullOrEmpty()) return null
       (args[0] as? String)?.let { return it }
       return runCatching {
         (thisObject as? android.content.res.Resources)
@@ -90,7 +90,7 @@ class ReplaceIcon(
         try {
           if (resId == android.R.drawable.sym_def_app_icon) {
             result = proceed<Drawable?>()?.let {
-                getSC()?.run { genIconFrom(it, getScale(args[0] as? String)) } ?: it
+                getSC()?.run { genIconFrom(it, getTransform(args[0] as? String)) } ?: it
               }
             return@before
           }
@@ -116,7 +116,7 @@ class ReplaceIcon(
                   }
 
                 drawable?.let {
-                  getSC()?.run { genIconFrom(it, getScale(findPackage(resId))) } ?: it
+                  getSC()?.run { genIconFrom(it, getTransform(findPackage(resId))) } ?: it
                 }
               }
               else -> return@before
@@ -143,7 +143,7 @@ class ReplaceIcon(
         val sc = getSC() ?: return@before
         result =
           sc.getIconEntry(getComponentName(packageName))?.let { sc.getIcon(it, 0) }
-            ?: proceed<Drawable?>()?.let { sc.genIconFrom(it, sc.getScale(packageName)) }
+            ?: proceed<Drawable?>()?.let { sc.genIconFrom(it, sc.getTransform(packageName)) }
       }
     }
 

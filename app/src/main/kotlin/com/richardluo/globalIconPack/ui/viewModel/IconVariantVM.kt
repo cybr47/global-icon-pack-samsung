@@ -20,17 +20,17 @@ import com.richardluo.globalIconPack.iconPack.IconPackDB.GetIconCol
 import com.richardluo.globalIconPack.iconPack.getBlob
 import com.richardluo.globalIconPack.iconPack.getInt
 import com.richardluo.globalIconPack.iconPack.getString
-import com.richardluo.globalIconPack.iconPack.model.APP_SCALE_RANGE
 import com.richardluo.globalIconPack.iconPack.model.CalendarIconEntry
 import com.richardluo.globalIconPack.iconPack.model.FallbackSettings
 import com.richardluo.globalIconPack.iconPack.model.IconEntry
 import com.richardluo.globalIconPack.iconPack.model.IconFallback
 import com.richardluo.globalIconPack.iconPack.model.IconPackConfig
+import com.richardluo.globalIconPack.iconPack.model.IconTransform
 import com.richardluo.globalIconPack.iconPack.model.ImageIconEntry
 import com.richardluo.globalIconPack.iconPack.model.NormalIconEntry
 import com.richardluo.globalIconPack.iconPack.model.defaultIconPackConfig
-import com.richardluo.globalIconPack.iconPack.model.getAppScales
-import com.richardluo.globalIconPack.iconPack.model.setAppScales
+import com.richardluo.globalIconPack.iconPack.model.getAppTransforms
+import com.richardluo.globalIconPack.iconPack.model.setAppTransforms
 import com.richardluo.globalIconPack.iconPack.useEachRow
 import com.richardluo.globalIconPack.iconPack.useFirstRow
 import com.richardluo.globalIconPack.iconPack.useMapToArray
@@ -99,25 +99,26 @@ class IconVariantVM(context: Application) :
 
   override val isCustomizable = true
 
-  private val appScales =
-    mutableStateMapOf<String, Float>().apply {
-      runCatching { AppPreference.getInApp().getAppScales(pack) }
+  private val appTransforms =
+    mutableStateMapOf<String, IconTransform>().apply {
+      runCatching { AppPreference.getInApp().getAppTransforms(pack) }
         .getOrNull { Log.e(TAG, "", it) }
         ?.let { putAll(it) }
     }
 
-  override fun getAppScale(packageName: String) = appScales[packageName] ?: 1f
+  override fun getAppTransform(packageName: String) = appTransforms[packageName] ?: IconTransform.NONE
 
-  override fun setAppScale(packageName: String, scale: Float, save: Boolean) {
-    if (scale == 1f) appScales.remove(packageName) else appScales[packageName] = scale
-    if (save) saveAppScales()
+  override fun setAppTransform(packageName: String, transform: IconTransform, save: Boolean) {
+    if (transform == IconTransform.NONE) appTransforms.remove(packageName)
+    else appTransforms[packageName] = transform
+    if (save) saveAppTransforms()
   }
 
-  private fun saveAppScales() {
+  private fun saveAppTransforms() {
     viewModelScope.launch(Dispatchers.IO) {
       runCatchingToast(context) {
-        synchronized(appScales) {
-          AppPreference.getInApp().setAppScales(pack, appScales.toMap())
+        synchronized(appTransforms) {
+          AppPreference.getInApp().setAppTransforms(pack, appTransforms.toMap())
         }
       }
     }
@@ -173,38 +174,38 @@ class IconVariantVM(context: Application) :
 
   override fun getImageHolder(compIcon: AnyCompIcon): ImageHolder =
     object : ImageHolder {
-      private val scale = getAppScale(compIcon.info.componentName.packageName)
+      private val transform = getAppTransform(compIcon.info.componentName.packageName)
 
       override fun getImage(): ImageBitmap? =
         if (compIcon.entry != null && shapesPackIcons)
-          fallbackIconCache.getShapedPackIcon(compIcon.entry, scale)
-        else if (compIcon.entry != null) iconCache.getPackIcon(compIcon.entry.entry, compIcon.entry.pack, scale)
-        else fallbackIconCache.getFallbackIcon(compIcon.info, iconPack, scale)
+          fallbackIconCache.getShapedPackIcon(compIcon.entry, transform)
+        else if (compIcon.entry != null) iconCache.getPackIcon(compIcon.entry.entry, compIcon.entry.pack, transform)
+        else fallbackIconCache.getFallbackIcon(compIcon.info, iconPack, transform)
 
       override suspend fun loadImage(): ImageBitmap =
         if (compIcon.entry != null && shapesPackIcons)
-          fallbackIconCache.loadShapedPackIcon(compIcon.entry, iconPackConfig, scale)
-        else if (compIcon.entry != null) iconCache.loadPackIcon(compIcon.entry.entry, compIcon.entry.pack, scale)
+          fallbackIconCache.loadShapedPackIcon(compIcon.entry, iconPackConfig, transform)
+        else if (compIcon.entry != null) iconCache.loadPackIcon(compIcon.entry.entry, compIcon.entry.pack, transform)
         else
           fallbackIconCache.loadFallbackIcon(
             compIcon.info,
             iconFallback,
             iconPack,
             iconPackConfig,
-            scale,
+            transform,
           )
     }
 
   fun restoreDefault() {
-    appScales.clear()
-    saveAppScales()
+    appTransforms.clear()
+    saveAppTransforms()
     viewModelScope.launch(Dispatchers.IO) {
       runCatchingToast(context) { iconPackDB.restorePack(iconPack) }
     }
   }
 
   override fun restoreDefault(info: AppCompInfo) {
-    setAppScale(info.componentName.packageName, 1f, save = true)
+    setAppTransform(info.componentName.packageName, IconTransform.NONE, save = true)
     viewModelScope.launch(Dispatchers.IO) {
       runCatchingToast(context) {
         val packageName = info.componentName.packageName
@@ -295,8 +296,10 @@ class IconVariantVM(context: Application) :
             else -> {}
           }
         }
-        appScales.toMap().forEach { (app, scale) ->
-          xml.append("<appScale package=\"$app\" factor=\"$scale\"/>\n")
+        appTransforms.toMap().forEach { (app, transform) ->
+          xml.append(
+            "<appTransform package=\"$app\" scale=\"${transform.scale}\" rotation=\"${transform.rotation}\"/>\n"
+          )
         }
         OutputStreamWriter(context.contentResolver.openOutputStream(uri, "wt")).use {
           it.write(xml.append("</resources>\n").toString())
@@ -310,16 +313,18 @@ class IconVariantVM(context: Application) :
   fun import(uri: Uri) =
     launchLoading(viewModelScope) {
       runCatchingToast(context) {
-        val importedScales = mutableMapOf<String, Float>()
+        val importedTransforms = mutableMapOf<String, IconTransform>()
         context.contentResolver.openInputStream(uri).use {
           val parser = XmlPullParserFactory.newInstance().newPullParser()
           parser.setInput(it, Xml.Encoding.UTF_8.toString())
           iconPackDB.transaction {
             while (parser.next() != XmlPullParser.END_DOCUMENT) {
               if (parser.eventType != XmlPullParser.START_TAG) continue
-              if (parser.name == "appScale") {
-                val scale = parser["factor"]?.toFloatOrNull()?.takeIf { it in APP_SCALE_RANGE }
-                parser["package"]?.let { app -> scale?.let { importedScales[app] = it } }
+              // Version 0.9.0 exported only the scale
+              if (parser.name == "appTransform" || parser.name == "appScale") {
+                val transform =
+                  IconTransform.of(parser["scale"] ?: parser["factor"], parser["rotation"])
+                parser["package"]?.let { app -> transform?.let { importedTransforms[app] = it } }
                 continue
               }
               val cn = parser["component"]?.let { unflattenFromString(it) } ?: continue
@@ -343,9 +348,9 @@ class IconVariantVM(context: Application) :
             }
           }
         }
-        if (importedScales.isNotEmpty()) {
-          appScales.putAll(importedScales)
-          saveAppScales()
+        if (importedTransforms.isNotEmpty()) {
+          appTransforms.putAll(importedTransforms)
+          saveAppTransforms()
         }
         withContext(Dispatchers.Main) {
           Toast.makeText(context, R.string.iconVariant_info_imported, Toast.LENGTH_LONG).show()

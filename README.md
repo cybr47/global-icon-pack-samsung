@@ -43,7 +43,7 @@ Every app keeps its own icon, cut to one shape. No icon pack is needed.
 3. To use another icon for a single app, open **Icon variant**, tap the app, tap its icon at the top and pick one from any installed icon pack. It gets the same shape. **Original icon** goes back to the stock one. This needs share or provider mode.
 4. Restart the apps as in step 6 above.
 
-To scale one app or use your own picture, see [below](#one-app-scale-or-own-picture).
+To scale or rotate one app or use your own picture, see [below](#one-app-scale-rotation-or-own-picture).
 
 There is no One UI tray, emboss, shadow, palette colour or night dimming on any of these icons.
 
@@ -52,11 +52,12 @@ There is no One UI tray, emboss, shadow, palette colour or night dimming on any 
 2. Keep **Apply shape to icon pack icons** on. The adaptive icons of the pack get the same shape and scale as the apps it does not cover. Pack icons that are plain images keep their own shape. Turn it off to leave all pack icons as they are.
 3. Restart the apps as in step 6 above.
 
-### One app: scale or own picture
+### One app: scale, rotation or own picture
 Open **Icon variant** and tap the app. This works with an icon pack and with shape only, in share and provider mode.
-* **Icon scale of this app** is right below the icon and name, and the icon shows the result. It comes on top of the general **Scale**: 1.00 changes nothing. Move the slider, tap **−** and **+** for steps of 0.01, or tap the number to type it.
-* **Own image**: tap the icon at the top, then **Own image**. **Gallery** is for pictures, **Files** also takes SVG files and Android vector drawables (XML). A picture without transparency fills the shape and is cropped to a square. A transparent one gets the shape colour behind it in shape only mode.
-* **Restore default** in the menu of the app resets the scale and the icon.
+* **Icon scale** is right below the icon and name, and the icon shows the result. It comes on top of the general **Scale**: 1.00 changes nothing. Move the slider, tap **−** and **+** for steps of 0.01, or tap the number to type it.
+* **Z-axis rotation** turns the icon by any angle, in steps of 1°. The shape stays as it is. Tap the number to type an angle, 270 works too.
+* **Custom**: tap the icon at the top, then **Custom**. **Gallery** is for pictures, **Files** also takes SVG files and Android vector drawables (XML). A picture without transparency fills the shape and is cropped to a square. A transparent one gets the shape colour behind it in shape only mode.
+* **Restore default** in the menu of the app resets the scale, the rotation and the icon.
 
 Restart the apps as in step 6 above.
 

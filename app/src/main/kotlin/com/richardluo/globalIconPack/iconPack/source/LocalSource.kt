@@ -13,10 +13,11 @@ import com.richardluo.globalIconPack.iconPack.model.FallbackOwner
 import com.richardluo.globalIconPack.iconPack.model.FallbackSettings
 import com.richardluo.globalIconPack.iconPack.model.IconEntry
 import com.richardluo.globalIconPack.iconPack.model.IconPackConfig
-import com.richardluo.globalIconPack.iconPack.model.loadAppScales
+import com.richardluo.globalIconPack.iconPack.model.IconTransform
 import com.richardluo.globalIconPack.iconPack.model.NormalIconEntry
 import com.richardluo.globalIconPack.iconPack.model.ResourceOwner
 import com.richardluo.globalIconPack.iconPack.model.defaultIconPackConfig
+import com.richardluo.globalIconPack.iconPack.model.loadAppTransforms
 import com.richardluo.globalIconPack.utils.Logger.logD
 import com.richardluo.globalIconPack.utils.Logger.logE
 import com.richardluo.globalIconPack.utils.ThemeColorMonitor
@@ -34,7 +35,7 @@ class LocalSource(
 ) : Source, ResourceOwner(context, pack) {
   private val iconPackAsFallback = config.iconPackAsFallback
   override val shapeAllIcons = config.shapeOnly
-  override val appScales = context(xposed) { loadAppScales(pack) }
+  override val appTransforms = context(xposed) { loadAppTransforms(pack) }
   override val packIconShape
     get() = fallbackOwner.packIconShape
 
@@ -53,8 +54,8 @@ class LocalSource(
       iconEntryList =
         info.iconEntryMap.map { (cn, entry) ->
           indexMap[cn] = i++
-          val scale = getScale(cn.packageName)
-          if (scale == 1f) entry else ScaledIconEntry(entry, scale)
+          val transform = getTransform(cn.packageName)
+          if (transform == IconTransform.NONE) entry else TransformedIconEntry(entry, transform)
         }
     }
   }
@@ -88,9 +89,9 @@ class LocalSource(
   private fun getDrawableId(name: String) = getIdByName(name)
 
   context(xposed: XposedInterface)
-  override fun genIconFrom(baseIcon: Drawable, scale: Float): Drawable {
+  override fun genIconFrom(baseIcon: Drawable, transform: IconTransform): Drawable {
     updateResources()
-    return genIconFrom(res, baseIcon, fallbackOwner.iconFallback, scale)
+    return genIconFrom(res, baseIcon, fallbackOwner.iconFallback, transform)
   }
 
   context(xposed: XposedInterface)
@@ -100,7 +101,8 @@ class LocalSource(
   }
 }
 
-private class ScaledIconEntry(entry: IconEntry, override val scale: Float) : IconEntry by entry
+private class TransformedIconEntry(entry: IconEntry, override val transform: IconTransform) :
+  IconEntry by entry
 
 interface IconPackInfo {
   val iconBacks: List<String>

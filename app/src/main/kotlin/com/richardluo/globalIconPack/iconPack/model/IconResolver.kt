@@ -11,7 +11,7 @@ class IconResolver(
   val entry: IconEntry,
   private val id: Int,
   private val pack: String,
-  override val scale: Float = 1f,
+  override val transform: IconTransform = IconTransform.NONE,
 ) :
   IconEntry by entry {
   context(xposed: XposedInterface)
@@ -22,11 +22,11 @@ class IconResolver(
   }
 
   companion object {
-    fun from(c: Cursor, scale: Float = 1f): IconResolver {
+    fun from(c: Cursor, transform: IconTransform = IconTransform.NONE): IconResolver {
       val entry = IconEntry.from(c.getBlob(IconPackDB.GetIconCol.Entry))
       val pack = c.getString(IconPackDB.GetIconCol.Pack)
       val id = c.getInt(IconPackDB.GetIconCol.Id)
-      return IconResolver(entry, id, pack, scale)
+      return IconResolver(entry, id, pack, transform)
     }
   }
 }

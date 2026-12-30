@@ -56,9 +56,9 @@ object AppPref {
   val LOCK_SETTINGS = "lockSettings" defaultTo false
   // Other icon packs that icons were picked from, see IconPackDB.syncOverridePacks()
   val OVERRIDE_PACKS = "overridePacks" defaultTo emptySet<String>()
-  // Samsung fork: scale of single apps, see getAppScales(). Not in Pref, the settings screen writes
+  // Samsung fork: scale and rotation of single apps, see getAppTransforms(). Not in Pref, the settings screen writes
   // that file as a whole and would undo it
-  val APP_SCALES = "appScales" defaultTo emptySet<String>()
+  val APP_TRANSFORMS = "appScales" defaultTo emptySet<String>()
 }
 
 fun SharedPreferences.get(pair: PrefEntry<String>) = getString(pair.key, pair.def) as String

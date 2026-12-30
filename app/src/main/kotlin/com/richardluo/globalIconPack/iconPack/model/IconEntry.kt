@@ -33,9 +33,9 @@ interface IconEntry {
   val name: String
   val type: Type
 
-  /** Scale chosen for the app of this entry, on top of the general one */
-  val scale: Float
-    get() = 1f
+  /** Chosen for the app of this entry */
+  val transform: IconTransform
+    get() = IconTransform.NONE
 
   fun getIcon(getIcon: (String) -> Drawable?): Drawable?
 
@@ -273,7 +273,7 @@ class ImageIconEntry(val image: ByteArray, val opaque: Boolean) : BasicIconEntry
 
   override fun getIcon(getIcon: (String) -> Drawable?): Drawable? {
     val bitmap = BitmapFactory.decodeByteArray(image, 0, image.size) ?: return null
-    val drawable = bitmap.toDrawable(Resources.getSystem())
+    val drawable = bitmap.toDrawable(Resources.getSystem()).apply { setAntiAlias(true) }
     return if (opaque)
       AdaptiveIconDrawable(Color.TRANSPARENT.toDrawable(), IconHelper.scale(drawable))
     else drawable

@@ -135,7 +135,7 @@ class SamsungNoIconTray(private val liveIcons: Boolean) : Hook {
     // Samsung's clock, calendar and weather draw their current state
     if (appInfo != null && supportLiveIconM?.call<Boolean>(null, appInfo) == true)
       getLiveIconM?.call<Drawable>(pm, info, MODE_TRAY_AND_COLOR, false)?.let {
-        return sc.genIconFrom(it, sc.getScale(packageName))
+        return sc.genIconFrom(it, sc.getTransform(packageName))
       }
 
     // Both are resolved and shaped by the hooks in ReplaceIcon

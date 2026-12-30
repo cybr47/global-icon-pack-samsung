@@ -7,9 +7,10 @@ import android.content.pm.ShortcutInfo
 import android.content.res.Resources
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
-import com.richardluo.globalIconPack.iconPack.model.AppScales
+import com.richardluo.globalIconPack.iconPack.model.AppTransforms
 import com.richardluo.globalIconPack.iconPack.model.IconEntry
 import com.richardluo.globalIconPack.iconPack.model.IconFallback
+import com.richardluo.globalIconPack.iconPack.model.IconTransform
 import com.richardluo.globalIconPack.utils.IconHelper
 import io.github.libxposed.api.XposedInterface
 
@@ -22,11 +23,11 @@ interface Source {
   val packIconShape: IconFallback?
     get() = null
 
-  /** Scale of single apps, on top of the general one. */
-  val appScales: AppScales
+  /** Scale and rotation of single apps. */
+  val appTransforms: AppTransforms
     get() = emptyMap()
 
-  fun getScale(packageName: String?) = appScales[packageName] ?: 1f
+  fun getTransform(packageName: String?) = appTransforms[packageName] ?: IconTransform.NONE
 
   fun updateResources()
 
@@ -47,8 +48,8 @@ interface Source {
     getIconNotAdaptive(entry, iconDpi)?.let {
       // Before the icon is shaped, or copies of the shaped icon would show the default time
       if (now) entry.setTimeToNow(it)
-      if (shapeAllIcons) genIconFrom(it, entry.scale)
-      else shapePackIcon(it, packIconShape, entry.scale)
+      if (shapeAllIcons) genIconFrom(it, entry.transform)
+      else shapePackIcon(it, packIconShape, entry.transform)
     }
 
   context(xposed: XposedInterface)
@@ -58,7 +59,7 @@ interface Source {
   fun getIcon(name: String, iconDpi: Int = 0): Drawable?
 
   context(xposed: XposedInterface)
-  fun genIconFrom(baseIcon: Drawable, scale: Float = 1f): Drawable
+  fun genIconFrom(baseIcon: Drawable, transform: IconTransform = IconTransform.NONE): Drawable
 
   context(xposed: XposedInterface)
   fun maskIconFrom(baseIcon: Drawable): Drawable
@@ -68,13 +69,14 @@ fun genIconFrom(
   res: Resources,
   baseIcon: Drawable,
   iconFallback: IconFallback?,
-  /** Of this app only, on top of the one in [iconFallback] */
-  scale: Float = 1f,
+  /** Of this app only, the scale is on top of the one in [iconFallback] */
+  transform: IconTransform = IconTransform.NONE,
 ) =
   iconFallback?.run {
+    val scale = transform.scale
     val totalScale = iconScale * scale
     IconHelper.processIcon(
-      baseIcon,
+      IconHelper.rotate(baseIcon, transform.rotation),
       res,
       iconBacks.randomOrNull()?.newDrawable(),
       iconUpons.randomOrNull()?.newDrawable(),
@@ -90,10 +92,12 @@ fun genIconFrom(
       convertToAdaptive,
       replaceSystemMask,
     )
-  } ?: scaleIcon(baseIcon, scale)
+  } ?: transformIcon(baseIcon, transform)
 
-private fun scaleIcon(icon: Drawable, scale: Float) =
-  if (scale == 1f) icon
+private fun transformIcon(baseIcon: Drawable, transform: IconTransform): Drawable {
+  val icon = IconHelper.rotate(baseIcon, transform.rotation)
+  val scale = transform.scale
+  return if (scale == 1f) icon
   else if (icon is AdaptiveIconDrawable)
     IconHelper.processIcon(
       icon,
@@ -108,16 +112,17 @@ private fun scaleIcon(icon: Drawable, scale: Float) =
       convertToAdaptive = false,
     )
   else IconHelper.makeAdaptive(icon, iconScale = scale)
+}
 
 /**
  * Cut an icon of the pack to [shape]. Only adaptive icons are made to be cut, the artwork of all
  * others already has a shape of its own.
  */
-fun shapePackIcon(icon: Drawable, shape: IconFallback?, scale: Float = 1f) =
+fun shapePackIcon(icon: Drawable, shape: IconFallback?, transform: IconTransform = IconTransform.NONE) =
   if (shape != null && icon is AdaptiveIconDrawable)
   // The resources are only used for bitmaps
-  genIconFrom(Resources.getSystem(), icon, shape, scale)
-  else IconHelper.makeAdaptive(scaleIcon(icon, scale))
+  genIconFrom(Resources.getSystem(), icon, shape, transform)
+  else IconHelper.makeAdaptive(transformIcon(icon, transform))
 
 fun maskIconFrom(res: Resources, baseIcon: Drawable, iconMasks: List<Drawable>?) =
   iconMasks?.run {

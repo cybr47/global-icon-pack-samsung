@@ -49,8 +49,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import com.richardluo.globalIconPack.R
 import com.richardluo.globalIconPack.iconPack.model.IconEntry
+import com.richardluo.globalIconPack.iconPack.model.IconTransform
 import com.richardluo.globalIconPack.ui.components.AnimatedLoadingCircle
-import com.richardluo.globalIconPack.ui.components.AppScaleRow
+import com.richardluo.globalIconPack.ui.components.AppTransformRows
 import com.richardluo.globalIconPack.ui.components.IconButtonWithTooltip
 import com.richardluo.globalIconPack.ui.components.IconChooserSheet
 import com.richardluo.globalIconPack.ui.components.ImageHolder
@@ -151,7 +152,7 @@ fun AppIconListPage(iconsHolder: IconsHolder, appIcon: AppCompIcon) {
   val entry = vm.appIconEntry.getValue()
   val compIcon = AnyCompIcon(info, entry)
   val packageName = info.componentName.packageName
-  val appScale = iconsHolder.getAppScale(packageName)
+  val appTransform = iconsHolder.getAppTransform(packageName)
 
   Scaffold(
     modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -177,7 +178,7 @@ fun AppIconListPage(iconsHolder: IconsHolder, appIcon: AppCompIcon) {
                         },
                       contentScale = ContentScale.Fit,
                       imageHolder =
-                        remember(entry?.entry?.name, appScale) {
+                        remember(entry?.entry?.name, appTransform) {
                           iconsHolder.getImageHolder(compIcon)
                         },
                       keepLast = iconsHolder.isCustomizable,
@@ -206,7 +207,7 @@ fun AppIconListPage(iconsHolder: IconsHolder, appIcon: AppCompIcon) {
                     modifier = Modifier.size(36.dp).clickable { openChooser(compIcon) },
                     contentScale = ContentScale.Fit,
                     imageHolder =
-                      remember(entry?.entry?.name, appScale) {
+                      remember(entry?.entry?.name, appTransform) {
                         iconsHolder.getImageHolder(compIcon)
                       },
                     keepLast = iconsHolder.isCustomizable,
@@ -252,8 +253,12 @@ fun AppIconListPage(iconsHolder: IconsHolder, appIcon: AppCompIcon) {
         }
 
         if (iconsHolder.isCustomizable)
-          AppScaleRow(appScale) { scale, save ->
-            iconsHolder.setAppScale(packageName, scale, save)
+          AppTransformRows(
+            appTransform,
+            // Gone while scrolling, to leave room for the list
+            visible = scrollBehavior.state.collapsedFraction < 0.5f,
+          ) { transform, save ->
+            iconsHolder.setAppTransform(packageName, transform, save)
           }
 
         PrimaryTabRow(selectedTabIndex = pagerState.currentPage) {
@@ -279,7 +284,7 @@ fun AppIconListPage(iconsHolder: IconsHolder, appIcon: AppCompIcon) {
       IconList(
         tabs[it].flow.getValue(null),
         pagePadding,
-        iconsHolder::getAppScale,
+        iconsHolder::getAppTransform,
         iconsHolder::getImageHolder,
         ::openChooser,
       )
@@ -298,7 +303,7 @@ fun AppIconListPage(iconsHolder: IconsHolder, appIcon: AppCompIcon) {
 private fun IconList(
   icons: List<AnyCompIcon>?,
   contentPadding: PaddingValues,
-  getAppScale: (String) -> Float,
+  getAppTransform: (String) -> IconTransform,
   getImageHolder: (AnyCompIcon) -> ImageHolder,
   onClick: (AnyCompIcon) -> Unit,
 ) {
@@ -314,7 +319,7 @@ private fun IconList(
               modifier = Modifier.aspectRatio(1f),
               contentScale = ContentScale.Fit,
               imageHolder =
-                remember(it.entry?.entry?.name, getAppScale(info.componentName.packageName)) {
+                remember(it.entry?.entry?.name, getAppTransform(info.componentName.packageName)) {
                   getImageHolder(it)
                 },
               keepLast = true,

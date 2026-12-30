@@ -3,6 +3,7 @@ package com.richardluo.globalIconPack.iconPack.source
 import android.content.ComponentName
 import android.graphics.drawable.Drawable
 import com.richardluo.globalIconPack.iconPack.model.IconEntry
+import com.richardluo.globalIconPack.iconPack.model.IconTransform
 import io.github.libxposed.api.XposedInterface
 
 class EmptySource : Source {
@@ -27,7 +28,7 @@ class EmptySource : Source {
   ): Drawable? = null
 
   context(xposed: XposedInterface)
-  override fun genIconFrom(baseIcon: Drawable, scale: Float): Drawable = baseIcon
+  override fun genIconFrom(baseIcon: Drawable, transform: IconTransform): Drawable = baseIcon
 
   context(xposed: XposedInterface)
   override fun maskIconFrom(baseIcon: Drawable): Drawable = baseIcon

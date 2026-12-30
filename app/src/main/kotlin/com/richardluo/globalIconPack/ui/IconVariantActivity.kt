@@ -210,7 +210,7 @@ class IconVariantActivity : ComponentActivity() {
                 imageHolder = 
                   remember(
                     entry?.entry?.name,
-                    vm.getAppScale(info.componentName.packageName),
+                    vm.getAppTransform(info.componentName.packageName),
                   ) {
                     vm.getImageHolder(it)
                   },

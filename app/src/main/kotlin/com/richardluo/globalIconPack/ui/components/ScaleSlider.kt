@@ -1,5 +1,6 @@
 package com.richardluo.globalIconPack.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -36,9 +37,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.richardluo.globalIconPack.R
-import com.richardluo.globalIconPack.iconPack.model.APP_SCALE_RANGE
-import com.richardluo.globalIconPack.iconPack.model.SCALE_STEP
-import com.richardluo.globalIconPack.iconPack.model.roundScale
+import com.richardluo.globalIconPack.iconPack.model.IconTransform
+import com.richardluo.globalIconPack.iconPack.model.IconTransform.Companion.SCALE_STEP
+import com.richardluo.globalIconPack.iconPack.model.IconTransform.Companion.roundScale
+import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 
@@ -47,13 +49,12 @@ fun scaleToText(scale: Float) = "%.2f".format(scale)
 /** Some languages write 0,85 */
 fun textToScale(text: String) = text.trim().replace(',', '.').toFloat()
 
-/**
- * A slider for scales in steps of [SCALE_STEP], with buttons for single steps. Holding a button repeats
- * it.
- *
- * @param onValueChange called for every step while the user is moving
- * @param onValueChangeFinished called once at the end, the time to save the value
- */
+fun rotationToText(degrees: Float) =
+  (if (degrees % 1 == 0f) "%.0f" else "%.1f").format(degrees) + "°"
+
+fun textToRotation(text: String) = textToScale(text.replace("°", ""))
+
+/** A slider for scales in steps of [SCALE_STEP]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScaleSlider(
@@ -63,9 +64,44 @@ fun ScaleSlider(
   enabled: Boolean = true,
   onValueChange: (Float) -> Unit = {},
   onValueChangeFinished: (Float) -> Unit,
+) =
+  StepSlider(
+    state,
+    range,
+    SCALE_STEP,
+    ::roundScale,
+    ::scaleToText,
+    stringResource(R.string.scale_decrease),
+    stringResource(R.string.scale_increase),
+    modifier,
+    enabled,
+    onValueChange,
+    onValueChangeFinished,
+  )
+
+/**
+ * A slider in steps of [step], with buttons for single steps. Holding a button repeats it.
+ *
+ * @param onValueChange called for every step while the user is moving
+ * @param onValueChangeFinished called once at the end, the time to save the value
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun StepSlider(
+  state: SliderState,
+  range: ClosedFloatingPointRange<Float>,
+  step: Float,
+  round: (Float) -> Float,
+  valueToText: (Float) -> String,
+  decreaseLabel: String,
+  increaseLabel: String,
+  modifier: Modifier = Modifier,
+  enabled: Boolean = true,
+  onValueChange: (Float) -> Unit = {},
+  onValueChangeFinished: (Float) -> Unit,
 ) {
   fun change(value: Float) {
-    val rounded = roundScale(value).coerceIn(range)
+    val rounded = round(value).coerceIn(range)
     if (rounded == state.value) return
     state.value = rounded
     onValueChange(rounded)
@@ -74,9 +110,9 @@ fun ScaleSlider(
   Row(modifier, verticalAlignment = Alignment.CenterVertically) {
     StepButton(
       Icons.Outlined.Remove,
-      stringResource(R.string.scale_decrease),
+      decreaseLabel,
       enabled && state.value > range.start,
-      { change(state.value - SCALE_STEP) },
+      { change(state.value - step) },
     ) {
       onValueChangeFinished(state.value)
     }
@@ -90,7 +126,7 @@ fun ScaleSlider(
       interactionSource = interactionSource,
       thumb = {
         Label(
-          label = { PlainTooltip(content = { Text(scaleToText(state.value)) }) },
+          label = { PlainTooltip(content = { Text(valueToText(state.value)) }) },
           interactionSource = interactionSource,
           content =
             @Composable {
@@ -105,9 +141,9 @@ fun ScaleSlider(
     )
     StepButton(
       Icons.Outlined.Add,
-      stringResource(R.string.scale_increase),
+      increaseLabel,
       enabled && state.value < range.endInclusive,
-      { change(state.value + SCALE_STEP) },
+      { change(state.value + step) },
     ) {
       onValueChangeFinished(state.value)
     }
@@ -157,43 +193,95 @@ private fun StepButton(
   }
 }
 
-/** The scale of a single app, below its icon and name. */
+/** Scale and rotation of a single app, below its icon and name. */
+@Composable
+fun AppTransformRows(
+  transform: IconTransform,
+  visible: Boolean = true,
+  onChange: (IconTransform, Boolean) -> Unit,
+) {
+  AnimatedVisibility(visible) {
+    Column {
+      TransformRow(
+        stringResource(R.string.appIconList_scale),
+        transform.scale,
+        IconTransform.SCALE_RANGE,
+        SCALE_STEP,
+        ::roundScale,
+        ::scaleToText,
+        { roundScale(textToScale(it)).coerceIn(IconTransform.SCALE_RANGE) },
+        stringResource(R.string.scale_decrease),
+        stringResource(R.string.scale_increase),
+      ) { value, save ->
+        onChange(transform.copy(scale = value), save)
+      }
+      TransformRow(
+        stringResource(R.string.appIconList_rotation),
+        transform.rotation,
+        IconTransform.ROTATION_RANGE,
+        IconTransform.ROTATION_STEP,
+        { it.roundToInt().toFloat() },
+        ::rotationToText,
+        { IconTransform.normalizeRotation(textToRotation(it)) },
+        stringResource(R.string.rotation_decrease),
+        stringResource(R.string.rotation_increase),
+      ) { value, save ->
+        onChange(transform.copy(rotation = value), save)
+      }
+    }
+  }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppScaleRow(scale: Float, modifier: Modifier = Modifier, onChange: (Float, Boolean) -> Unit) {
+private fun TransformRow(
+  title: String,
+  value: Float,
+  range: ClosedFloatingPointRange<Float>,
+  step: Float,
+  round: (Float) -> Float,
+  valueToText: (Float) -> String,
+  textToValue: (String) -> Float,
+  decreaseLabel: String,
+  increaseLabel: String,
+  onChange: (Float, Boolean) -> Unit,
+) {
   val dialogState = remember { mutableStateOf(false) }
-  val state = rememberSliderState(value = scale, trackRange = APP_SCALE_RANGE)
-  // Reset from the menu
-  LaunchedEffect(scale) { if (state.value != scale) state.value = scale }
+  val state = rememberSliderState(value = value, trackRange = range)
+  // Typed, or reset from the menu
+  LaunchedEffect(value) { if (state.value != value) state.value = value }
 
-  Column(modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+  Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
     Row(
       Modifier.fillMaxWidth()
         .clickable { dialogState.value = true }
         .padding(horizontal = 12.dp, vertical = 4.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      Text(
-        stringResource(R.string.appIconList_scale),
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.weight(1f),
-      )
-      Text(scaleToText(scale), style = MaterialTheme.typography.bodyLarge)
+      Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+      Text(valueToText(value), style = MaterialTheme.typography.bodyLarge)
     }
-    ScaleSlider(state, APP_SCALE_RANGE, onValueChange = { onChange(it, false) }) {
+    StepSlider(
+      state,
+      range,
+      step,
+      round,
+      valueToText,
+      decreaseLabel,
+      increaseLabel,
+      onValueChange = { onChange(it, false) },
+    ) {
       onChange(it, true)
     }
   }
 
   TextFieldDialog(
     dialogState,
-    title = { Text(stringResource(R.string.appIconList_scale)) },
-    initValue = scaleToText(scale),
+    title = { Text(title) },
+    initValue = valueToText(value),
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
   ) {
-    runCatching { textToScale(it.toString()) }
-      .getOrNull()
-      ?.takeIf { value -> value.isFinite() }
-      ?.let { value -> onChange(roundScale(value).coerceIn(APP_SCALE_RANGE), true) }
+    // Rounding fails if it is not a number
+    runCatching { textToValue(it.toString()) }.getOrNull()?.let { value -> onChange(value, true) }
   }
 }

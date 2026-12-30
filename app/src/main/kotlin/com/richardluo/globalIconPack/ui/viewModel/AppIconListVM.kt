@@ -13,8 +13,9 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.richardluo.globalIconPack.R
 import com.richardluo.globalIconPack.MyApplication
+import com.richardluo.globalIconPack.R
+import com.richardluo.globalIconPack.iconPack.model.IconTransform
 import com.richardluo.globalIconPack.ui.components.ImageHolder
 import com.richardluo.globalIconPack.ui.model.ActivityCompInfo
 import com.richardluo.globalIconPack.ui.model.AnyCompIcon
@@ -56,15 +57,15 @@ interface IconsHolder {
   fun clearAll(info: AppCompInfo)
 
   // Samsung fork
-  /** Single apps can have their own scale and an image of the user as icon. */
+  /** Single apps can have their own scale, rotation and an image of the user as icon. */
   val isCustomizable: Boolean
     get() = false
 
   /** Can be read in a composable, which follows the changes. */
-  fun getAppScale(packageName: String) = 1f
+  fun getAppTransform(packageName: String) = IconTransform.NONE
 
-  /** @param save false while the user is still moving the slider */
-  fun setAppScale(packageName: String, scale: Float, save: Boolean) {}
+  /** @param save false while the user is still moving a slider */
+  fun setAppTransform(packageName: String, transform: IconTransform, save: Boolean) {}
 }
 
 class AppIconListVM(context: Application, iconsHolder: IconsHolder, appIcon: AppCompIcon) :
