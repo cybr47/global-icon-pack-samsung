@@ -42,6 +42,10 @@ class XposedMain : XposedModule() {
           SamsungNoIconTray(pref.get(Pref.SAMSUNG_LIVE_ICONS))
         else null,
         SamsungHome(pref.get(Pref.SAMSUNG_LIVE_ICONS)),
+        SamsungFolder(
+          pref.get(Pref.SAMSUNG_FOLDER_SHAPE),
+          pref.get(Pref.SAMSUNG_FOLDER_FOUR_ICONS),
+        ),
         if (pref.get(Pref.SAMSUNG_NOTIFICATION_ICON))
           SamsungNotificationIcon(pref.get(Pref.SAMSUNG_NOTIFICATION_FALLBACK))
         else null,

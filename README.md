@@ -55,10 +55,13 @@ There is no One UI tray, emboss, shadow, palette colour or night dimming on any 
 * **Remove shadow underneath**: from the original, for bubbles and some lists in Settings.
 * **Use the icon pack in One UI Home**: turn it off to leave the home screen to Theme Park.
 * **Live clock and calendar**: shows the time on the Samsung Clock icon and the day on calendar icons. The pack has to support it.
+* **Folder shape**: the shape of closed folders on the home screen and apps screen: circle, superellipse, any other, or your own path with **Customize**. **Original** is the one of One UI.
+* **Four icons in folders**: closed folders show four big icons instead of nine small ones. A grid chosen in Good Lock's Home Up is kept.
 * **Pack icons for system notifications**, **Use the "android" icon as fallback**, **Choose icons for system packages**: for notifications from USB, Shell, LSPosed and similar.
 
 ### Good to know
 * One UI Home saves every icon it draws. After changing the icon pack or an icon variant, always use **Clear Icon Cache & Restart One UI Home**. It deletes `Icon.db` and `FolderIcon.db` only, never the home screen layout.
+* A chosen folder shape also replaces the folder picture of a theme or Theme Park. The folder keeps its colour, and folders with a see-through background stay as they are. Large folders and the window of an open folder keep their shape.
 * When you stop using the module, clear the icon cache too. Otherwise the pack icons stay until the apps are updated.
 * The clock icon moves once a minute, like the stock one, and has no second hand. Other clock apps show a fixed time.
 * With **Remove icon tray** on, Theme Park icons and palette colours are not used, not even for apps the pack does not cover. Turn it off if you want Theme Park to keep those.

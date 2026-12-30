@@ -75,6 +75,17 @@ on top. The switch "Use the icon pack in One UI Home" leaves the process alone c
   One UI Home.
 * **Open and close animation**: uses the icon as it is, like One UI does for icons from the theme
   store. The stock animation clips the icon to the One UI shape and fills the window with a colour.
+* **Folders** (`xposed/SamsungFolder.kt`). "Folder shape" and "Four icons in folders", both off by default.
+  They hook `FolderPreviewDrawerImpl`, which One UI Home asks for the shape, grid and icon positions of
+  closed folders.
+  * The shape replaces the mask of One UI, with the same margin. It also cuts the blur behind the folder.
+    The mask is drawn once and kept. One UI's thin shadow is left out, it has the outline of its own shape.
+  * Four icons take 30% of the folder each, so that they fit into a circle. Only the default grid of
+    three changes, one chosen in Home Up stays.
+  * The animations for opening, closing, creating and dropping into a folder are the ones of One UI.
+    They start and end at the picture and the positions from the same class, so they match without a hook.
+  * The approach was learned from [Material One](https://github.com/cybr47/Material-One). No code was
+    copied, as it has no license.
 
 ## System UI
 * **System notifications** (`xposed/SamsungNotificationIcon.kt`). One UI shows the monochrome small
@@ -96,6 +107,7 @@ on top. The switch "Use the icon pack in One UI Home" leaves the process alone c
   and restarts it. The home screen layout is not touched.
 * "Restart Others" stops all recommended apps except System UI, One UI Home and the framework.
 * The recommended apps in LSPosed are the Samsung ones.
+* The shape chooser is a function of its own (`ShapePicker`), icons and folders use it.
 * A shortcut on the Samsung page opens the icon variant screen on "System apps".
 
 ## Removed, because they only work with Launcher3 or the Pixel Launcher

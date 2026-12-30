@@ -58,6 +58,10 @@
     <string name="samsung_home_summary">Home screen, apps screen, folders, Recents and edge panels. Turn this off to keep Theme Park or the stock icons there.</string>
     <string name="samsung_liveIcons">Live clock and calendar</string>
     <string name="samsung_liveIcons_summary">Keep the time on the Samsung Clock icon and the day on calendar icons up to date, if the pack supports it. Needs "Remove icon tray".</string>
+    <string name="samsung_folderShape">Folder shape</string>
+    <string name="samsung_folderShape_original">The shape of One UI</string>
+    <string name="samsung_folderFourIcons">Four icons in folders</string>
+    <string name="samsung_folderFourIcons_summary">Closed folders show four big icons instead of nine small ones. A grid chosen in Home Up stays.</string>
     <string name="samsung_notificationIcon">Pack icons for system notifications</string>
     <string name="samsung_notificationIcon_summary">Also replace the small icon of notifications from USB, Shell, LSPosed and other system packages. Needs "Show app icon in notifications" in One UI.</string>
     <string name="samsung_notificationFallback">Use the "android" icon as fallback</string>

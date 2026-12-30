@@ -43,6 +43,9 @@ object Pref {
   val SAMSUNG_NO_ICON_TRAY = "samsungNoIconTray" defaultTo true
   val SAMSUNG_HOME = "samsungHome" defaultTo true
   val SAMSUNG_LIVE_ICONS = "samsungLiveIcons" defaultTo true
+  // Path of the folder shape, empty for the one of One UI
+  val SAMSUNG_FOLDER_SHAPE = "samsungFolderShape" defaultTo ""
+  val SAMSUNG_FOLDER_FOUR_ICONS = "samsungFolderFourIcons" defaultTo false
   val SAMSUNG_NOTIFICATION_ICON = "samsungNotificationIcon" defaultTo true
   val SAMSUNG_NOTIFICATION_FALLBACK = "samsungNotificationFallback" defaultTo true
 }

@@ -35,6 +35,7 @@ Under `app/src/main/kotlin/com/richardluo/globalIconPack/`:
 | `xposed/ReplaceIcon.kt` | Marks icon ids (`0x6f` pack has an icon, `0x6e` it has not) and resolves them when loaded |
 | `xposed/SamsungNoIconTray.kt` | Skips tray, emboss, palette and night dimming |
 | `xposed/SamsungHome.kt` | One UI Home: calendar day, open and close animation |
+| `xposed/SamsungFolder.kt` | Shape and icon grid of closed folders in One UI Home |
 | `xposed/SamsungNotificationIcon.kt` | Icons for system notifications |
 | `xposed/Bypass*.kt` | system_server hooks |
 | `iconPack/GetSource.kt`, `iconPack/source/` | Share, provider and local mode, `appfilter.xml` parser |
@@ -85,12 +86,14 @@ The user installs the APK over the old one and reports back with screenshots:
    icons show edge problems best.
 4. If something is wrong: name of the app and the LSPosed log.
 
-## Status (0.7.2)
+## Status (0.8.0)
 Confirmed by the user on the phone:
 * The first builds worked in general.
 * Shape only mode, and the light ring around icons is gone (0.7.1).
 
 Built, but not confirmed on the phone:
+* Folder shape and four icons in folders (0.8.0), with the open and close animation and the blur behind the
+  folder. The drawing was checked off the phone with One UI's own mask, the hooks were not.
 * The shape on adaptive icons of the pack, and the "One UI squircle" shape (0.7.2). The drawing was checked
   off the phone with the Pixel icon pack, the hooks were not.
 * No tray on apps the selected pack does not cover (Firefox, Google Docs, Gemini, Discord). In 0.6.6 they

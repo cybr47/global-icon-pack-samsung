@@ -38,6 +38,8 @@ import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.CropOriginal
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FlipToFront
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.KeyOff
@@ -57,6 +59,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -346,6 +349,84 @@ object MainPreference {
       ),
     )
 
+  /** @param hasOriginal offer "Original", which is saved as an empty path */
+  @Composable
+  private fun ShapePicker(
+    state: MutableState<String>,
+    dismiss: () -> Unit,
+    hasOriginal: Boolean = true,
+  ) {
+    val context = LocalContext.current
+    val iconColor = LocalPreferenceTheme.current.iconColor
+
+    val openCustomizeDialog = rememberSaveable { mutableStateOf(false) }
+    val masks =
+      remember(hasOriginal) {
+        if (hasOriginal) masks else masks.filter { it.pathData.isNotEmpty() }
+      }
+    var value by state
+    Column(modifier = Modifier.padding(horizontal = 24.dp)) {
+      LazyVerticalGrid(
+        modifier = Modifier.heightIn(max = 500.dp).padding(vertical = 16.dp),
+        columns = GridCells.Adaptive(minSize = 74.dp),
+      ) {
+        items(masks, key = { it.name }) {
+          Column(
+            modifier =
+              Modifier.clip(MaterialTheme.shapes.medium)
+                .clickable {
+                  value = it.pathData
+                  dismiss()
+                }
+                .fillMaxWidth()
+                .padding(vertical = 8.dp, horizontal = 4.dp)
+          ) {
+            if (it.pathData.isNotEmpty())
+              Image(
+                remember(it) { DrawablePainter(PathDrawable(it.pathData, iconColor)) },
+                contentDescription = it.name,
+                modifier = Modifier.padding(horizontal = 12.dp).aspectRatio(1f),
+                contentScale = ContentScale.Crop,
+              )
+            else
+              Icon(
+                Icons.Outlined.CropOriginal,
+                contentDescription = it.name,
+                modifier = Modifier.padding(horizontal = 12.dp).aspectRatio(1f),
+                tint = iconColor,
+              )
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+              it.name,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              style = MaterialTheme.typography.bodyMedium,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+              textAlign = TextAlign.Center,
+              modifier = Modifier.fillMaxWidth(),
+            )
+          }
+        }
+      }
+      TextButton(onClick = { openCustomizeDialog.value = true }) {
+        Text(text = stringResource(R.string.iconPack_iconPackShape_customize))
+      }
+    }
+
+    TextFieldDialog(
+      openCustomizeDialog,
+      title = { Text(stringResource(R.string.iconPack_iconPackShape_pathData)) },
+      initValue = value,
+    ) {
+      runCatchingToastOnMain(context) {
+        if (PathParser.createPathFromPathData(it.toString()).isEmpty)
+          throw Exception("Not a valid path!")
+        value = it.toString()
+        dismiss()
+      }
+    }
+  }
+
   @Composable
   fun Fallback(modifier: Modifier = Modifier, state: LazyListState = rememberLazyListState()) {
     val context = LocalContext.current
@@ -442,74 +523,8 @@ object MainPreference {
         }
       },
     ) { state, dismiss ->
-      val iconColor = LocalPreferenceTheme.current.iconColor
-
-      val openCustomizeDialog = rememberSaveable { mutableStateOf(false) }
       // "Original" is the shape of the icon pack
-      val shapeOnly = isShapeOnly()
-      val masks =
-        remember(shapeOnly) { if (shapeOnly) masks.filter { it.pathData.isNotEmpty() } else masks }
-      var value by state
-      Column(modifier = Modifier.padding(horizontal = 24.dp)) {
-        LazyVerticalGrid(
-          modifier = Modifier.heightIn(max = 500.dp).padding(vertical = 16.dp),
-          columns = GridCells.Adaptive(minSize = 74.dp),
-        ) {
-          items(masks, key = { it.name }) {
-            Column(
-              modifier =
-                Modifier.clip(MaterialTheme.shapes.medium)
-                  .clickable {
-                    value = it.pathData
-                    dismiss()
-                  }
-                  .fillMaxWidth()
-                  .padding(vertical = 8.dp, horizontal = 4.dp)
-            ) {
-              if (it.pathData.isNotEmpty())
-                Image(
-                  remember(it) { DrawablePainter(PathDrawable(it.pathData, iconColor)) },
-                  contentDescription = it.name,
-                  modifier = Modifier.padding(horizontal = 12.dp).aspectRatio(1f),
-                  contentScale = ContentScale.Crop,
-                )
-              else
-                Icon(
-                  Icons.Outlined.CropOriginal,
-                  contentDescription = it.name,
-                  modifier = Modifier.padding(horizontal = 12.dp).aspectRatio(1f),
-                  tint = iconColor,
-                )
-              Spacer(modifier = Modifier.height(12.dp))
-              Text(
-                it.name,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-              )
-            }
-          }
-        }
-        TextButton(onClick = { openCustomizeDialog.value = true }) {
-          Text(text = stringResource(R.string.iconPack_iconPackShape_customize))
-        }
-      }
-
-      TextFieldDialog(
-        openCustomizeDialog,
-        title = { Text(stringResource(R.string.iconPack_iconPackShape_pathData)) },
-        initValue = value,
-      ) {
-        runCatchingToastOnMain(context) {
-          if (PathParser.createPathFromPathData(it.toString()).isEmpty)
-            throw Exception("Not a valid path!")
-          value = it.toString()
-          dismiss()
-        }
-      }
+      ShapePicker(state, dismiss, hasOriginal = !isShapeOnly())
     }
     dialogPreference(
       modifier = { Modifier.middlePreference(it) },
@@ -620,6 +635,39 @@ object MainPreference {
         defaultValue = Pref.SAMSUNG_LIVE_ICONS.def,
         title = { TwoLineText(stringResource(R.string.samsung_liveIcons)) },
         summary = { Text(stringResource(R.string.samsung_liveIcons_summary)) },
+      )
+      spacer()
+      dialogPreference(
+        modifier = { Modifier.topPreference(it) },
+        icon = { Icon(Icons.Outlined.Folder, Pref.SAMSUNG_FOLDER_SHAPE.key) },
+        enabled = { it.get(Pref.SAMSUNG_HOME) },
+        key = Pref.SAMSUNG_FOLDER_SHAPE.key,
+        defaultValue = Pref.SAMSUNG_FOLDER_SHAPE.def,
+        title = { TwoLineText(stringResource(R.string.samsung_folderShape)) },
+        summary = {
+          val iconColor = LocalPreferenceTheme.current.iconColor
+          AnimatedContent(it) {
+            if (it.isEmpty()) Text(stringResource(R.string.samsung_folderShape_original))
+            else
+              Icon(
+                DrawablePainter(PathDrawable(it, iconColor)),
+                contentDescription = Pref.SAMSUNG_FOLDER_SHAPE.key,
+                modifier = Modifier.size(26.dp).padding(4.dp),
+              )
+          }
+        },
+      ) { state, dismiss ->
+        // "Original" is the shape of One UI
+        ShapePicker(state, dismiss)
+      }
+      mySwitchPreference(
+        modifier = { Modifier.bottomPreference(it) },
+        icon = { Icon(Icons.Outlined.GridView, Pref.SAMSUNG_FOLDER_FOUR_ICONS.key) },
+        enabled = { it.get(Pref.SAMSUNG_HOME) },
+        key = Pref.SAMSUNG_FOLDER_FOUR_ICONS.key,
+        defaultValue = Pref.SAMSUNG_FOLDER_FOUR_ICONS.def,
+        title = { TwoLineText(stringResource(R.string.samsung_folderFourIcons)) },
+        summary = { Text(stringResource(R.string.samsung_folderFourIcons_summary)) },
       )
       spacer()
       mySwitchPreference(
