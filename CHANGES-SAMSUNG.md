@@ -49,6 +49,30 @@ fallback instead.
 * When such a pack is updated, its icons are looked up again. When it is uninstalled, the apps go back
   to their normal icon. Upstream failed to update the database in that case.
 
+### Scale and images for single apps
+* **Scale of one app**: a slider on the page of the app in Icon variant, below its icon and name. It is
+  multiplied with the general scale and applies to every icon of the app: its own, the one of the pack or a
+  picked one. Shortcuts keep the general scale.
+  * Kept per icon pack in the preferences (`AppPref.APP_SCALES`, `AppScales.kt`), not in the database, as an
+    app without a picked icon has no entry there. Not in `Pref`: the settings screen writes that file as a
+    whole and would undo it.
+  * `IconEntry.scale` carries it for picked and pack icons. For an app's own icon `ReplaceIcon` finds the
+    package by the icon resource. Nothing is looked up if no app has a scale.
+  * Below 1 with a chosen shape only the foreground gets smaller, so that no second outline shows up inside
+    the shape. Above 1 without any shape or mask only the foreground grows.
+  * "Restore default" resets it. Export and import include it (`<appScale package="" factor="" />`).
+* **Own image as icon**: "Own image" in the icon chooser takes a picture from the gallery, or a file: PNG, JPG,
+  WebP, SVG or the XML source of an Android vector drawable. No permission is needed.
+  * Hooked apps can't read the user's files, so a copy of 320 pixels is stored in the database, a few KB per
+    icon (`ImageIconEntry`, `IconImporter`). SVG and vectors become a picture too.
+  * Pictures without transparency fill the shape and are cropped to a square. Others are never cropped and
+    count as a pack icon that is not adaptive.
+  * Exported as `<image component="" opaque="" data="" />`. Not available in the icon pack merger.
+  * New library: [AndroidSVG](https://github.com/BigBadaboom/androidsvg) 1.4, Apache License 2.0. Only the app
+    uses it. `VectorToSvg` translates vector drawables for it, as the system reads only compiled ones.
+* **Scale sliders** move in steps of 0.01 instead of 0.1 and have − and + buttons, which repeat while held
+  (`ScaleSlider`). A typed value may use a comma, and an invalid one no longer crashes the app.
+
 ## Every selected app
 * **No icon tray** (`xposed/SamsungNoIconTray.kt`). Icons of the pack and stock icons that went through
   the fallback are returned straight from `ApplicationPackageManager.loadUnbadgedItemIcon()` and

@@ -48,7 +48,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import com.richardluo.globalIconPack.R
+import com.richardluo.globalIconPack.iconPack.model.IconEntry
 import com.richardluo.globalIconPack.ui.components.AnimatedLoadingCircle
+import com.richardluo.globalIconPack.ui.components.AppScaleRow
 import com.richardluo.globalIconPack.ui.components.IconButtonWithTooltip
 import com.richardluo.globalIconPack.ui.components.IconChooserSheet
 import com.richardluo.globalIconPack.ui.components.ImageHolder
@@ -136,13 +138,20 @@ fun AppIconListPage(iconsHolder: IconsHolder, appIcon: AppCompIcon) {
 
   fun openChooser(compIcon: AnyCompIcon) {
     val (info, entry) = compIcon
-    iconChooser.open(info, iconsHolder.currentIconPack ?: return, entry?.entry?.name, entry?.pack)
+    val packEntry = entry?.takeIf { it.entry.type != IconEntry.Type.Image }
+    iconChooser.open(
+      info,
+      iconsHolder.currentIconPack ?: return,
+      packEntry?.entry?.name,
+      packEntry?.pack,
+    )
   }
 
   val info = appIcon.info
   val entry = vm.appIconEntry.getValue()
   val compIcon = AnyCompIcon(info, entry)
   val packageName = info.componentName.packageName
+  val appScale = iconsHolder.getAppScale(packageName)
 
   Scaffold(
     modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -168,7 +177,10 @@ fun AppIconListPage(iconsHolder: IconsHolder, appIcon: AppCompIcon) {
                         },
                       contentScale = ContentScale.Fit,
                       imageHolder =
-                        remember(entry?.entry?.name) { iconsHolder.getImageHolder(compIcon) },
+                        remember(entry?.entry?.name, appScale) {
+                          iconsHolder.getImageHolder(compIcon)
+                        },
+                      keepLast = iconsHolder.isCustomizable,
                     )
                   },
                   {
@@ -194,7 +206,10 @@ fun AppIconListPage(iconsHolder: IconsHolder, appIcon: AppCompIcon) {
                     modifier = Modifier.size(36.dp).clickable { openChooser(compIcon) },
                     contentScale = ContentScale.Fit,
                     imageHolder =
-                      remember(entry?.entry?.name) { iconsHolder.getImageHolder(compIcon) },
+                      remember(entry?.entry?.name, appScale) {
+                        iconsHolder.getImageHolder(compIcon)
+                      },
+                    keepLast = iconsHolder.isCustomizable,
                   )
                   Spacer(modifier = Modifier.width(12.dp))
                   OneLineText(info.label)
@@ -236,6 +251,11 @@ fun AppIconListPage(iconsHolder: IconsHolder, appIcon: AppCompIcon) {
           )
         }
 
+        if (iconsHolder.isCustomizable)
+          AppScaleRow(appScale) { scale, save ->
+            iconsHolder.setAppScale(packageName, scale, save)
+          }
+
         PrimaryTabRow(selectedTabIndex = pagerState.currentPage) {
           tabs.forEachIndexed { index, item ->
             Tab(
@@ -259,12 +279,18 @@ fun AppIconListPage(iconsHolder: IconsHolder, appIcon: AppCompIcon) {
       IconList(
         tabs[it].flow.getValue(null),
         pagePadding,
+        iconsHolder::getAppScale,
         iconsHolder::getImageHolder,
         ::openChooser,
       )
     }
 
-    IconChooserSheet(iconChooser, { iconsHolder.getImageHolder(it to null) }, iconsHolder::saveIcon)
+    IconChooserSheet(
+      iconChooser,
+      { iconsHolder.getImageHolder(it to null) },
+      allowImages = iconsHolder.isCustomizable,
+      replaceIcon = iconsHolder::saveIcon,
+    )
   }
 }
 
@@ -272,6 +298,7 @@ fun AppIconListPage(iconsHolder: IconsHolder, appIcon: AppCompIcon) {
 private fun IconList(
   icons: List<AnyCompIcon>?,
   contentPadding: PaddingValues,
+  getAppScale: (String) -> Float,
   getImageHolder: (AnyCompIcon) -> ImageHolder,
   onClick: (AnyCompIcon) -> Unit,
 ) {
@@ -286,7 +313,11 @@ private fun IconList(
               contentDescription = info.label,
               modifier = Modifier.aspectRatio(1f),
               contentScale = ContentScale.Fit,
-              imageHolder = remember(it.entry?.entry?.name) { getImageHolder(it) },
+              imageHolder =
+                remember(it.entry?.entry?.name, getAppScale(info.componentName.packageName)) {
+                  getImageHolder(it)
+                },
+              keepLast = true,
             )
           },
           { OneLineText(info.label) },

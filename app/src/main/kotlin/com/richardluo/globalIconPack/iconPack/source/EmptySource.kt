@@ -27,7 +27,7 @@ class EmptySource : Source {
   ): Drawable? = null
 
   context(xposed: XposedInterface)
-  override fun genIconFrom(baseIcon: Drawable): Drawable = baseIcon
+  override fun genIconFrom(baseIcon: Drawable, scale: Float): Drawable = baseIcon
 
   context(xposed: XposedInterface)
   override fun maskIconFrom(baseIcon: Drawable): Drawable = baseIcon

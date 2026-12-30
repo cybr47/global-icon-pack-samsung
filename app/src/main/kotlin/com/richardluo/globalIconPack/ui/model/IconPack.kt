@@ -182,11 +182,13 @@ class IconPack(val context: Application, val pack: String) : Parcelable {
       baseIcon: Drawable,
       iconFallback: IconFallback?,
       config: IconPackConfig,
+      scale: Float = 1f,
     ) =
       com.richardluo.globalIconPack.iconPack.source.genIconFrom(
         res,
         baseIcon,
         iconFallback.withConfig(config)?.orNullIfEmpty(),
+        scale,
       )
 
     private val iconPackCache by get { createIconPackCacheWithThemeAware(MyApplication.context) }

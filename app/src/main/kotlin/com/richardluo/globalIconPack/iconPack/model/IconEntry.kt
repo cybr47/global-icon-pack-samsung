@@ -1,16 +1,22 @@
 package com.richardluo.globalIconPack.iconPack.model
 
 import android.content.pm.PackageItemInfo
+import android.content.res.Resources
+import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.DrawableWrapper
 import android.graphics.drawable.LayerDrawable
 import android.os.Parcel
+import androidx.core.graphics.drawable.toDrawable
 import com.richardluo.globalIconPack.iconPack.model.IconEntry.Type
+import com.richardluo.globalIconPack.utils.IconHelper
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
+import java.security.MessageDigest
 import java.util.Calendar
 import java.util.Objects
 import kotlinx.parcelize.Parceler
@@ -20,10 +26,16 @@ interface IconEntry {
     Normal,
     Calendar,
     Clock,
+    // Samsung fork
+    Image,
   }
 
   val name: String
   val type: Type
+
+  /** Scale chosen for the app of this entry, on top of the general one */
+  val scale: Float
+    get() = 1f
 
   fun getIcon(getIcon: (String) -> Drawable?): Drawable?
 
@@ -47,6 +59,7 @@ interface IconEntry {
         Type.Normal.ordinal.toByte() -> NormalIconEntry.from(data)
         Type.Calendar.ordinal.toByte() -> CalendarIconEntry.from(data)
         Type.Clock.ordinal.toByte() -> ClockIconEntry.from(data)
+        Type.Image.ordinal.toByte() -> ImageIconEntry.from(data)
         else -> throw Exception("Broken data")
       }
   }
@@ -240,6 +253,53 @@ class ClockIconEntry(override val name: String, private val metadata: ClockMetad
             it.readInt(),
           ),
         )
+      }
+  }
+}
+
+/**
+ * An image of the user instead of an icon of a pack. Hooked apps can't read the user's files, so the
+ * entry holds the image itself.
+ *
+ * @param opaque it fills the whole square, so it has to be cut to a shape like an adaptive icon
+ */
+class ImageIconEntry(val image: ByteArray, val opaque: Boolean) : BasicIconEntry() {
+  override val type = Type.Image
+
+  // Tells images apart, in caches as well
+  override val name =
+    "image_" +
+      MessageDigest.getInstance("SHA-1").digest(image).take(8).joinToString("") { "%02x".format(it) }
+
+  override fun getIcon(getIcon: (String) -> Drawable?): Drawable? {
+    val bitmap = BitmapFactory.decodeByteArray(image, 0, image.size) ?: return null
+    val drawable = bitmap.toDrawable(Resources.getSystem())
+    return if (opaque)
+      AdaptiveIconDrawable(Color.TRANSPARENT.toDrawable(), IconHelper.scale(drawable))
+    else drawable
+  }
+
+  // Starts like the other entries, IconPackDB.updateIconId() reads type and name
+  override fun toByteArray(): ByteArray =
+    ByteArrayOutputStream()
+      .also {
+        DataOutputStream(it).use {
+          it.writeByte(type.ordinal)
+          it.writeUTF(name)
+          it.writeBoolean(opaque)
+          it.writeInt(image.size)
+          it.write(image)
+        }
+      }
+      .toByteArray()
+
+  companion object {
+    fun from(data: ByteArray) =
+      DataInputStream(ByteArrayInputStream(data)).use {
+        it.readByte()
+        it.readUTF()
+        val opaque = it.readBoolean()
+        ImageIconEntry(ByteArray(it.readInt()).also { image -> it.readFully(image) }, opaque)
       }
   }
 }

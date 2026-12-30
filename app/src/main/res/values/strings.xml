@@ -39,6 +39,7 @@
     <string name="iconPack_overrideIconFallback">Override fallback configs</string>
     <string name="iconPack_overrideIconFallback_summary">Use new values for the fallback configs.</string>
     <string name="iconPack_iconPackScale">Scale</string>
+    <string name="iconPack_iconPackScale_singleApp">To scale a single app, open Icon variant and tap the app.</string>
     <string name="iconPack_iconPackShape">Shape</string>
     <string name="iconPack_iconPackShape_customize">Customize</string>
     <string name="iconPack_iconPackShape_pathData">Path data 100x100</string>
@@ -94,6 +95,9 @@
     <string name="icons_filter_system">System apps</string>
 
     <string name="appIconList_activities">Activities</string>
+    <string name="appIconList_scale">Icon scale of this app</string>
+    <string name="scale_decrease">Smaller</string>
+    <string name="scale_increase">Larger</string>
     <string name="appIconList_shortcuts">Shortcuts</string>
     <string name="appIconList_warn_needHookSystem">You must hook system framework to get shortcuts.</string>
 
@@ -121,6 +125,12 @@
     <string name="iconChooser_allIcons">All icons</string>
     <string name="iconChooser_asNormalIcon">As normal icon</string>
     <string name="iconChooser_asCalendarIcon">As calendar icon</string>
+    <string name="iconChooser_ownImage">Own image</string>
+    <string name="iconChooser_gallery">Gallery</string>
+    <string name="iconChooser_gallery_summary">PNG, JPG, WebP and other pictures</string>
+    <string name="iconChooser_files">Files</string>
+    <string name="iconChooser_files_summary">Also SVG and Android vector drawables (XML)</string>
+    <string name="iconChooser_warn_notImage">This file can not be used as an icon.</string>
     <string name="iconChooser_warn_notCalendarIcon">Not a valid calendar icon!</string>
 
     <string name="autoFill">Auto fill</string>

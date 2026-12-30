@@ -1,5 +1,6 @@
 package com.richardluo.globalIconPack.ui.viewModel
 
+import android.net.Uri
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshotFlow
@@ -11,6 +12,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.richardluo.globalIconPack.MyApplication
+import com.richardluo.globalIconPack.R
 import com.richardluo.globalIconPack.SHAPE_ONLY_PACK
 import com.richardluo.globalIconPack.iconPack.model.CalendarIconEntry
 import com.richardluo.globalIconPack.ui.components.ImageHolder
@@ -18,15 +20,19 @@ import com.richardluo.globalIconPack.ui.model.CompInfo
 import com.richardluo.globalIconPack.ui.model.IconPack
 import com.richardluo.globalIconPack.ui.model.OriginalIcon
 import com.richardluo.globalIconPack.ui.model.VariantIcon
+import com.richardluo.globalIconPack.ui.model.VariantImageIcon
 import com.richardluo.globalIconPack.ui.model.VariantPackIcon
+import com.richardluo.globalIconPack.utils.IconImporter
 import com.richardluo.globalIconPack.utils.SingletonManager.get
 import com.richardluo.globalIconPack.utils.filter
+import com.richardluo.globalIconPack.utils.runCatchingToast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combineTransform
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transform
+import kotlinx.coroutines.withContext
 
 @OptIn(SavedStateHandleSaveableApi::class)
 class IconChooserVM(savedStateHandle: SavedStateHandle) : ViewModel() {
@@ -115,6 +121,15 @@ class IconChooserVM(savedStateHandle: SavedStateHandle) : ViewModel() {
     this.suggestHint = suggestHint.orEmpty()
     variantSheet = true
   }
+
+  /** Null if it is no image, the user is told then. */
+  suspend fun importImage(uri: Uri): VariantImageIcon? =
+    withContext(Dispatchers.IO) {
+      runCatchingToast(context, { context.getString(R.string.iconChooser_warn_notImage) }) {
+        VariantImageIcon(IconImporter.import(context, uri))
+      }
+        .getOrNull()
+    }
 
   class NotCalendarEntryException : Exception("Not a calendar entry")
 

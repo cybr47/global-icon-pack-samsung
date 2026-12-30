@@ -16,6 +16,7 @@ navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", ver
 navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version = "1.2.2" }
 lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version = "2.11.1" }
 reorderable = { module = "sh.calvin.reorderable:reorderable", version = "3.1.0" }
+androidsvg = { group = "com.caverock", name = "androidsvg-aar", version = "1.4" }
 ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview", version = "1.13.1" }
 ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling", version = "1.13.1" }
 

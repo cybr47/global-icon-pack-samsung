@@ -7,6 +7,7 @@ import android.content.pm.ShortcutInfo
 import android.content.res.Resources
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
+import com.richardluo.globalIconPack.iconPack.model.AppScales
 import com.richardluo.globalIconPack.iconPack.model.IconEntry
 import com.richardluo.globalIconPack.iconPack.model.IconFallback
 import com.richardluo.globalIconPack.utils.IconHelper
@@ -20,6 +21,12 @@ interface Source {
   /** The shape for adaptive icons from an icon pack, null to leave them as they are. */
   val packIconShape: IconFallback?
     get() = null
+
+  /** Scale of single apps, on top of the general one. */
+  val appScales: AppScales
+    get() = emptyMap()
+
+  fun getScale(packageName: String?) = appScales[packageName] ?: 1f
 
   fun updateResources()
 
@@ -40,7 +47,8 @@ interface Source {
     getIconNotAdaptive(entry, iconDpi)?.let {
       // Before the icon is shaped, or copies of the shaped icon would show the default time
       if (now) entry.setTimeToNow(it)
-      if (shapeAllIcons) genIconFrom(it) else shapePackIcon(it, packIconShape)
+      if (shapeAllIcons) genIconFrom(it, entry.scale)
+      else shapePackIcon(it, packIconShape, entry.scale)
     }
 
   context(xposed: XposedInterface)
@@ -50,38 +58,66 @@ interface Source {
   fun getIcon(name: String, iconDpi: Int = 0): Drawable?
 
   context(xposed: XposedInterface)
-  fun genIconFrom(baseIcon: Drawable): Drawable
+  fun genIconFrom(baseIcon: Drawable, scale: Float = 1f): Drawable
 
   context(xposed: XposedInterface)
   fun maskIconFrom(baseIcon: Drawable): Drawable
 }
 
-fun genIconFrom(res: Resources, baseIcon: Drawable, iconFallback: IconFallback?) =
+fun genIconFrom(
+  res: Resources,
+  baseIcon: Drawable,
+  iconFallback: IconFallback?,
+  /** Of this app only, on top of the one in [iconFallback] */
+  scale: Float = 1f,
+) =
   iconFallback?.run {
+    val totalScale = iconScale * scale
     IconHelper.processIcon(
       baseIcon,
       res,
       iconBacks.randomOrNull()?.newDrawable(),
       iconUpons.randomOrNull()?.newDrawable(),
       iconMasks.randomOrNull()?.newDrawable(),
-      iconScale,
-      scaleOnlyForeground,
+      totalScale,
+      scaleOnlyForeground ||
+        scale != 1f &&
+          // A smaller background would show its own outline inside the chosen shape, a larger one
+          // would be cut off at the edges if there is nothing to shape it
+          if (replaceSystemMask) totalScale < 1f else iconMasks.isEmpty() && totalScale > 1f,
       backAsAdaptiveBack,
       nonAdaptiveScale,
       convertToAdaptive,
       replaceSystemMask,
     )
-  } ?: baseIcon
+  } ?: scaleIcon(baseIcon, scale)
+
+private fun scaleIcon(icon: Drawable, scale: Float) =
+  if (scale == 1f) icon
+  else if (icon is AdaptiveIconDrawable)
+    IconHelper.processIcon(
+      icon,
+      Resources.getSystem(),
+      null,
+      null,
+      null,
+      scale,
+      scaleOnlyForeground = scale > 1f,
+      backAsAdaptiveBack = false,
+      nonAdaptiveScale = 1f,
+      convertToAdaptive = false,
+    )
+  else IconHelper.makeAdaptive(icon, iconScale = scale)
 
 /**
  * Cut an icon of the pack to [shape]. Only adaptive icons are made to be cut, the artwork of all
  * others already has a shape of its own.
  */
-fun shapePackIcon(icon: Drawable, shape: IconFallback?) =
+fun shapePackIcon(icon: Drawable, shape: IconFallback?, scale: Float = 1f) =
   if (shape != null && icon is AdaptiveIconDrawable)
   // The resources are only used for bitmaps
-  genIconFrom(Resources.getSystem(), icon, shape)
-  else IconHelper.makeAdaptive(icon)
+  genIconFrom(Resources.getSystem(), icon, shape, scale)
+  else IconHelper.makeAdaptive(scaleIcon(icon, scale))
 
 fun maskIconFrom(res: Resources, baseIcon: Drawable, iconMasks: List<Drawable>?) =
   iconMasks?.run {

@@ -107,6 +107,7 @@ dependencies {
   implementation(libs.navigation3.runtime)
   implementation(libs.lifecycle.viewmodel.navigation3)
   implementation(libs.reorderable)
+  implementation(libs.androidsvg)
   implementation(libs.ui.tooling.preview)
   "debugAppImplementation"(libs.ui.tooling)
 }

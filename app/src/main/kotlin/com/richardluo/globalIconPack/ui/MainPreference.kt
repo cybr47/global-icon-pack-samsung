@@ -111,6 +111,8 @@ import com.richardluo.globalIconPack.ui.components.myListPreference
 import com.richardluo.globalIconPack.ui.components.myPreference
 import com.richardluo.globalIconPack.ui.components.mySliderPreference
 import com.richardluo.globalIconPack.ui.components.mySwitchPreference
+import com.richardluo.globalIconPack.ui.components.scaleToText
+import com.richardluo.globalIconPack.ui.components.textToScale
 import com.richardluo.globalIconPack.ui.components.toShape
 import com.richardluo.globalIconPack.ui.repo.IconPackApps
 import com.richardluo.globalIconPack.utils.DrawablePainter
@@ -468,10 +470,11 @@ object MainPreference {
       key = Pref.NON_ADAPTIVE_SCALE.key,
       defaultValue = Pref.NON_ADAPTIVE_SCALE.def,
       valueRange = 0.1f..1.5f,
-      valueSteps = 13,
+      isScale = true,
       title = { TwoLineText(stringResource(R.string.iconPack_nonAdaptiveScale)) },
       summary = { OneLineText("%.2f".format(it)) },
-      valueToText = { "%.2f".format(it) },
+      valueToText = ::scaleToText,
+      textToValue = ::textToScale,
     )
     mySwitchPreference(
       modifier = { Modifier.bottomPreference(it) },
@@ -499,10 +502,16 @@ object MainPreference {
       key = Pref.ICON_PACK_SCALE.key,
       defaultValue = Pref.ICON_PACK_SCALE.def,
       valueRange = 0.1f..1.5f,
-      valueSteps = 13,
+      isScale = true,
       title = { TwoLineText(stringResource(R.string.iconPack_iconPackScale)) },
-      summary = { OneLineText("%.2f".format(it)) },
-      valueToText = { "%.2f".format(it) },
+      summary = {
+        Column {
+          OneLineText(scaleToText(it))
+          if (hasPackIcons) Text(stringResource(R.string.iconPack_iconPackScale_singleApp))
+        }
+      },
+      valueToText = ::scaleToText,
+      textToValue = ::textToScale,
     )
     dialogPreference(
       modifier = { Modifier.middlePreference(it) },

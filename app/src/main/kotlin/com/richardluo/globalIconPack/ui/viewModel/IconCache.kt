@@ -44,15 +44,18 @@ class IconCache(private val context: Application, factor: Int = 4) : ComponentCa
   fun getIcon(info: CompInfo, entry: IconEntryWithPack?, basePack: IconPack) =
     if (entry != null) getPackIcon(entry) else getFallbackIcon(info, basePack)
 
-  fun getFallbackIcon(info: CompInfo, basePack: IconPack) =
+  // Scale of a single app
+  private fun suffix(scale: Float) = if (scale == 1f) "" else "@$scale"
+
+  fun getFallbackIcon(info: CompInfo, basePack: IconPack, scale: Float = 1f) =
     if (info is ActivityCompInfo && info.info.icon == 0)
-      bitmapCache["${basePack.pack}/fallback/${ComponentName(info.componentName.packageName, "")}"]
-    else bitmapCache["${basePack.pack}/fallback/${info.componentName}"]
+      bitmapCache["${basePack.pack}/fallback/${ComponentName(info.componentName.packageName, "")}${suffix(scale)}"]
+    else bitmapCache["${basePack.pack}/fallback/${info.componentName}${suffix(scale)}"]
 
   fun getPackIcon(entry: IconEntryWithPack) = getPackIcon(entry.entry, entry.pack)
 
-  fun getPackIcon(entry: IconEntry, iconPack: IconPack) =
-    bitmapCache["${iconPack.pack}/icon/${entry.name}"]
+  fun getPackIcon(entry: IconEntry, iconPack: IconPack, scale: Float = 1f) =
+    bitmapCache["${iconPack.pack}/icon/${entry.name}${suffix(scale)}"]
 
   suspend fun loadIcon(
     info: CompInfo,
@@ -68,6 +71,7 @@ class IconCache(private val context: Application, factor: Int = 4) : ComponentCa
     iconFallback: IconFallback?,
     basePack: IconPack,
     config: IconPackConfig,
+    scale: Float = 1f,
   ): ImageBitmap =
     // If ActivityIconInfo does not have an icon, return application icon directly
     if (info is ActivityCompInfo && info.info.icon == 0)
@@ -80,12 +84,16 @@ class IconCache(private val context: Application, factor: Int = 4) : ComponentCa
         iconFallback,
         basePack,
         config,
+        scale,
       )
     else
-      bitmapCache.getOrPut("${basePack.pack}/fallback/${info.componentName}", taskMap) {
+      bitmapCache.getOrPut(
+        "${basePack.pack}/fallback/${info.componentName}${suffix(scale)}",
+        taskMap,
+      ) {
         CoroutineScope(Dispatchers.IO).async {
           info.getIcon(context)?.let {
-            IconPack.genIconFrom(basePack.res, it, iconFallback, config)
+            IconPack.genIconFrom(basePack.res, it, iconFallback, config, scale)
               .toSafeBitmap()
               .asImageBitmap()
           } ?: emptyImageBitmap
@@ -94,24 +102,32 @@ class IconCache(private val context: Application, factor: Int = 4) : ComponentCa
 
   suspend fun loadPackIcon(entry: IconEntryWithPack) = loadPackIcon(entry.entry, entry.pack)
 
-  suspend fun loadPackIcon(entry: IconEntry, iconPack: IconPack) =
-    bitmapCache.getOrPut("${iconPack.pack}/icon/${entry.name}", taskMap) {
+  suspend fun loadPackIcon(entry: IconEntry, iconPack: IconPack, scale: Float = 1f) =
+    bitmapCache.getOrPut("${iconPack.pack}/icon/${entry.name}${suffix(scale)}", taskMap) {
       CoroutineScope(Dispatchers.IO).async {
-        iconPack.getIcon(entry, 0)?.toSafeBitmap()?.asImageBitmap() ?: emptyImageBitmap
+        iconPack
+          .getIconNotAdaptive(entry, 0)
+          ?.let { shapePackIcon(it, null, scale) }
+          ?.toSafeBitmap()
+          ?.asImageBitmap() ?: emptyImageBitmap
       }
     }
 
-  fun getShapedPackIcon(entry: IconEntryWithPack) =
-    bitmapCache["${entry.pack.pack}/shaped/${entry.entry.name}"]
+  fun getShapedPackIcon(entry: IconEntryWithPack, scale: Float = 1f) =
+    bitmapCache["${entry.pack.pack}/shaped/${entry.entry.name}${suffix(scale)}"]
 
   /** The pack icon as it looks in shape only mode, or with "Apply shape to icon pack icons". */
-  suspend fun loadShapedPackIcon(entry: IconEntryWithPack, config: IconPackConfig) =
-    bitmapCache.getOrPut("${entry.pack.pack}/shaped/${entry.entry.name}", taskMap) {
+  suspend fun loadShapedPackIcon(
+    entry: IconEntryWithPack,
+    config: IconPackConfig,
+    scale: Float = 1f,
+  ) =
+    bitmapCache.getOrPut("${entry.pack.pack}/shaped/${entry.entry.name}${suffix(scale)}", taskMap) {
       CoroutineScope(Dispatchers.IO).async {
         entry.pack.getIconNotAdaptive(entry.entry, 0)?.let {
           val icon =
-            if (config.shapeOnly) IconPack.genIconFrom(entry.pack.res, it, null, config)
-            else shapePackIcon(it, config.packIconShape())
+            if (config.shapeOnly) IconPack.genIconFrom(entry.pack.res, it, null, config, scale)
+            else shapePackIcon(it, config.packIconShape(), scale)
           icon.toSafeBitmap().asImageBitmap()
         } ?: emptyImageBitmap
       }

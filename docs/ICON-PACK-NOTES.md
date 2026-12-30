@@ -172,7 +172,11 @@ installed pack, whether shape only is on or not.
   as well. In shape only mode this only matters for activities you picked an icon for yourself.
 * "Original icon" deletes the entry. "Restore default" brings back the ones of the pack.
 * Export and import use the same format as `appfilter.xml`, with an extra `pack` attribute for icons from
-  another pack. Clocks are not exported.
+  another pack. Clocks are not exported. Own images and the scale of single apps have their own tags,
+  `<image>` and `<appScale>`.
+* An own image (`ImageIconEntry`) belongs to no pack. Without transparency it is handled like an adaptive
+  icon, otherwise like a bitmap of the pack.
+* The scale of an app applies to all its icons, whichever pack they come from, on top of the general one.
 * The auto fill dialog fills uncovered apps from other packs, by exact match.
 
 ## Updating a pack

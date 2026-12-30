@@ -54,6 +54,17 @@ interface IconsHolder {
   fun restoreDefault(info: AppCompInfo)
 
   fun clearAll(info: AppCompInfo)
+
+  // Samsung fork
+  /** Single apps can have their own scale and an image of the user as icon. */
+  val isCustomizable: Boolean
+    get() = false
+
+  /** Can be read in a composable, which follows the changes. */
+  fun getAppScale(packageName: String) = 1f
+
+  /** @param save false while the user is still moving the slider */
+  fun setAppScale(packageName: String, scale: Float, save: Boolean) {}
 }
 
 class AppIconListVM(context: Application, iconsHolder: IconsHolder, appIcon: AppCompIcon) :

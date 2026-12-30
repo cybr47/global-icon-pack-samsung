@@ -68,6 +68,17 @@ class ReplaceIcon(
     // Find the drawable corresponding to the replaced icon.
     // The indexes point at the icon resource id and the density in the hooked method arguments,
     // densityIndex is null when the method takes no density.
+    // The app an icon resource belongs to, only needed if single apps have their own scale
+    fun HookBuilder.ChainProxy.findPackage(resId: Int): String? {
+      if (getSC()?.appScales.isNullOrEmpty()) return null
+      (args[0] as? String)?.let { return it }
+      return runCatching {
+        (thisObject as? android.content.res.Resources)
+          ?.getResourcePackageName(resId.withHighByte(ANDROID_DEFAULT))
+      }
+        .getOrNull()
+    }
+
     fun HookBuilder.replaceMarkedIconHook(resIdIndex: Int, densityIndex: Int?) {
       before {
         // Both hooked methods can sit in the same call chain, so proceeding from the outer one
@@ -78,7 +89,9 @@ class ReplaceIcon(
         replacingIcon.set(true)
         try {
           if (resId == android.R.drawable.sym_def_app_icon) {
-            result = proceed<Drawable?>()?.let { getSC()?.genIconFrom(it) ?: it }
+            result = proceed<Drawable?>()?.let {
+                getSC()?.run { genIconFrom(it, getScale(args[0] as? String)) } ?: it
+              }
             return@before
           }
           result =
@@ -102,7 +115,9 @@ class ReplaceIcon(
                     drawable = MonochromeDrawable(thisObject.asType()!!, it)
                   }
 
-                drawable?.let { getSC()?.genIconFrom(it) ?: it }
+                drawable?.let {
+                  getSC()?.run { genIconFrom(it, getScale(findPackage(resId))) } ?: it
+                }
               }
               else -> return@before
             }
@@ -128,7 +143,7 @@ class ReplaceIcon(
         val sc = getSC() ?: return@before
         result =
           sc.getIconEntry(getComponentName(packageName))?.let { sc.getIcon(it, 0) }
-            ?: proceed<Drawable?>()?.let { sc.genIconFrom(it) }
+            ?: proceed<Drawable?>()?.let { sc.genIconFrom(it, sc.getScale(packageName)) }
       }
     }
 
