@@ -108,11 +108,21 @@ class IconVariantVM(context: Application) :
 
   override fun getAppTransform(packageName: String) = appTransforms[packageName] ?: IconTransform.NONE
 
-  override fun setAppTransform(packageName: String, transform: IconTransform, save: Boolean) {
+  override fun setAppTransform(packageName: String, transform: IconTransform) {
     if (transform == IconTransform.NONE) appTransforms.remove(packageName)
     else appTransforms[packageName] = transform
-    if (save) saveAppTransforms()
+    saveAppTransforms()
   }
+
+  override suspend fun renderPreview(compIcon: AnyCompIcon, transform: IconTransform) =
+    fallbackIconCache.renderPreview(
+      compIcon.info,
+      compIcon.entry,
+      iconFallback,
+      iconPack,
+      iconPackConfig,
+      transform,
+    )
 
   private fun saveAppTransforms() {
     viewModelScope.launch(Dispatchers.IO) {
@@ -205,7 +215,7 @@ class IconVariantVM(context: Application) :
   }
 
   override fun restoreDefault(info: AppCompInfo) {
-    setAppTransform(info.componentName.packageName, IconTransform.NONE, save = true)
+    setAppTransform(info.componentName.packageName, IconTransform.NONE)
     viewModelScope.launch(Dispatchers.IO) {
       runCatchingToast(context) {
         val packageName = info.componentName.packageName
@@ -298,7 +308,8 @@ class IconVariantVM(context: Application) :
         }
         appTransforms.toMap().forEach { (app, transform) ->
           xml.append(
-            "<appTransform package=\"$app\" scale=\"${transform.scale}\" rotation=\"${transform.rotation}\"/>\n"
+            "<appTransform package=\"$app\" scale=\"${transform.scale}\" rotation=\"${transform.rotation}\"" +
+              " offsetX=\"${transform.offsetX}\" offsetY=\"${transform.offsetY}\"/>\n"
           )
         }
         OutputStreamWriter(context.contentResolver.openOutputStream(uri, "wt")).use {
@@ -323,7 +334,12 @@ class IconVariantVM(context: Application) :
               // Version 0.9.0 exported only the scale
               if (parser.name == "appTransform" || parser.name == "appScale") {
                 val transform =
-                  IconTransform.of(parser["scale"] ?: parser["factor"], parser["rotation"])
+                  IconTransform.of(
+                    parser["scale"] ?: parser["factor"],
+                    parser["rotation"],
+                    parser["offsetX"],
+                    parser["offsetY"],
+                  )
                 parser["package"]?.let { app -> transform?.let { importedTransforms[app] = it } }
                 continue
               }

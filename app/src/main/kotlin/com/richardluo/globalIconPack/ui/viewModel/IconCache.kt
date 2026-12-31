@@ -31,12 +31,15 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.withContext
 
 private class BitmapLruCache<K : Any>(bytes: Long) :
   LruCache<K, ImageBitmap>((bytes / 1024).toInt()) {
   override fun sizeOf(key: K, value: ImageBitmap): Int =
     value.asAndroidBitmap().allocationByteCount / 1024
 }
+
+private const val PREVIEW_SIZE = 512
 
 class IconCache(private val context: Application, factor: Int = 4) : ComponentCallbacks2 {
   private val bitmapCache = BitmapLruCache<String>(Runtime.getRuntime().maxMemory() / factor)
@@ -45,9 +48,9 @@ class IconCache(private val context: Application, factor: Int = 4) : ComponentCa
   fun getIcon(info: CompInfo, entry: IconEntryWithPack?, basePack: IconPack) =
     if (entry != null) getPackIcon(entry) else getFallbackIcon(info, basePack)
 
-  // Scale and rotation of a single app
+  // Scale, rotation and offset of a single app
   private fun suffix(transform: IconTransform) =
-    if (transform == IconTransform.NONE) "" else "@${transform.scale},${transform.rotation}"
+    if (transform == IconTransform.NONE) "" else "@$transform"
 
   fun getFallbackIcon(info: CompInfo, basePack: IconPack, transform: IconTransform = IconTransform.NONE) =
     if (info is ActivityCompInfo && info.info.icon == 0)
@@ -94,11 +97,9 @@ class IconCache(private val context: Application, factor: Int = 4) : ComponentCa
         taskMap,
       ) {
         CoroutineScope(Dispatchers.IO).async {
-          info.getIcon(context)?.let {
-            IconPack.genIconFrom(basePack.res, it, iconFallback, config, transform)
-              .toSafeBitmap()
-              .asImageBitmap()
-          } ?: emptyImageBitmap
+          drawFallbackIcon(info, iconFallback, basePack, config, transform)
+            ?.toSafeBitmap()
+            ?.asImageBitmap() ?: emptyImageBitmap
         }
       }
 
@@ -107,11 +108,8 @@ class IconCache(private val context: Application, factor: Int = 4) : ComponentCa
   suspend fun loadPackIcon(entry: IconEntry, iconPack: IconPack, transform: IconTransform = IconTransform.NONE) =
     bitmapCache.getOrPut("${iconPack.pack}/icon/${entry.name}${suffix(transform)}", taskMap) {
       CoroutineScope(Dispatchers.IO).async {
-        iconPack
-          .getIconNotAdaptive(entry, 0)
-          ?.let { shapePackIcon(it, null, transform) }
-          ?.toSafeBitmap()
-          ?.asImageBitmap() ?: emptyImageBitmap
+        drawPackIcon(entry, iconPack, transform)?.toSafeBitmap()?.asImageBitmap()
+          ?: emptyImageBitmap
       }
     }
 
@@ -126,13 +124,50 @@ class IconCache(private val context: Application, factor: Int = 4) : ComponentCa
   ) =
     bitmapCache.getOrPut("${entry.pack.pack}/shaped/${entry.entry.name}${suffix(transform)}", taskMap) {
       CoroutineScope(Dispatchers.IO).async {
-        entry.pack.getIconNotAdaptive(entry.entry, 0)?.let {
-          val icon =
-            if (config.shapeOnly) IconPack.genIconFrom(entry.pack.res, it, null, config, transform)
-            else shapePackIcon(it, config.packIconShape(), transform)
-          icon.toSafeBitmap().asImageBitmap()
-        } ?: emptyImageBitmap
+        drawShapedPackIcon(entry, config, transform)?.toSafeBitmap()?.asImageBitmap()
+          ?: emptyImageBitmap
       }
+    }
+
+  private fun drawFallbackIcon(
+    info: CompInfo,
+    iconFallback: IconFallback?,
+    basePack: IconPack,
+    config: IconPackConfig,
+    transform: IconTransform,
+  ) =
+    info.getIcon(context)?.let {
+      IconPack.genIconFrom(basePack.res, it, iconFallback, config, transform)
+    }
+
+  private fun drawPackIcon(entry: IconEntry, iconPack: IconPack, transform: IconTransform) =
+    iconPack.getIconNotAdaptive(entry, 0)?.let { shapePackIcon(it, null, transform) }
+
+  private fun drawShapedPackIcon(
+    entry: IconEntryWithPack,
+    config: IconPackConfig,
+    transform: IconTransform,
+  ) =
+    entry.pack.getIconNotAdaptive(entry.entry, 0)?.let {
+      if (config.shapeOnly) IconPack.genIconFrom(entry.pack.res, it, null, config, transform)
+      else shapePackIcon(it, config.packIconShape(), transform)
+    }
+
+  /** A large picture for the transform sheet. Not cached, there is a new one for every step. */
+  suspend fun renderPreview(
+    info: CompInfo,
+    entry: IconEntryWithPack?,
+    iconFallback: IconFallback?,
+    basePack: IconPack,
+    config: IconPackConfig,
+    transform: IconTransform,
+  ): ImageBitmap =
+    withContext(Dispatchers.IO) {
+      when {
+        entry == null -> drawFallbackIcon(info, iconFallback, basePack, config, transform)
+        config.shapeOnly || config.shapesPackIcons -> drawShapedPackIcon(entry, config, transform)
+        else -> drawPackIcon(entry.entry, entry.pack, transform)
+      }?.toBitmap(PREVIEW_SIZE, PREVIEW_SIZE)?.asImageBitmap() ?: emptyImageBitmap
     }
 
   private var themeSig: ThemeSig? = currentThemeSig(context)

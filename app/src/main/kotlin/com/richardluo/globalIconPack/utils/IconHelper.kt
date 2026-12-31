@@ -17,6 +17,7 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.graphics.withRotation
+import androidx.core.graphics.withTranslation
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.cos
@@ -335,6 +336,49 @@ object IconHelper {
       }
     return if (icon is UnClipAdaptiveIconDrawable) UnClipAdaptiveIconDrawable(background, foreground)
     else AdaptiveIconDrawable(background, foreground)
+  }
+
+  /** Samsung fork: moves what is drawn, by fractions of the bounds. */
+  class OffsetDrawable(drawable: Drawable, private val state: CState) : DrawableWrapper(drawable) {
+
+    constructor(
+      drawable: Drawable,
+      x: Float,
+      y: Float,
+    ) : this(drawable, CState(drawable.constantState, x, y))
+
+    override fun draw(canvas: Canvas) {
+      canvas.withTranslation(state.x * bounds.width(), state.y * bounds.height()) {
+        super.draw(this)
+      }
+    }
+
+    override fun getConstantState(): ConstantState? = state.takeIf { it.canConstantState() }
+
+    class CState(private val cs: ConstantState?, val x: Float, val y: Float) : ConstantState() {
+      override fun newDrawable(): Drawable = OffsetDrawable(cs!!.newDrawable(), this)
+
+      override fun getChangingConfigurations(): Int = cs!!.changingConfigurations
+
+      fun canConstantState() = cs != null
+    }
+  }
+
+  /**
+   * Move the artwork of an icon by fractions of the icon size. The background of an adaptive icon stays,
+   * so no gap shows at the edge.
+   */
+  fun offset(icon: Drawable, x: Float, y: Float): Drawable {
+    if (x == 0f && y == 0f) return icon
+    if (icon !is AdaptiveIconDrawable) return OffsetDrawable(icon, x, y)
+    // The layers are larger than the icon
+    val foreground =
+      icon.foreground?.let {
+        OffsetDrawable(it, x * ADAPTIVE_ICON_VIEWPORT_SCALE, y * ADAPTIVE_ICON_VIEWPORT_SCALE)
+      }
+    return if (icon is UnClipAdaptiveIconDrawable)
+      UnClipAdaptiveIconDrawable(icon.background, foreground)
+    else AdaptiveIconDrawable(icon.background, foreground)
   }
 
   fun scale(drawable: Drawable, scale: Float = ADAPTIVE_ICON_VIEWPORT_SCALE) =

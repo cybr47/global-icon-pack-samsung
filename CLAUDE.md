@@ -41,7 +41,7 @@ Under `app/src/main/kotlin/com/richardluo/globalIconPack/`:
 | `iconPack/GetSource.kt`, `iconPack/source/` | Share, provider and local mode, `appfilter.xml` parser |
 | `iconPack/IconPackDB.kt` | Database with the icons per pack and the picked ones |
 | `utils/IconHelper.kt` | Draws the shape, back, mask and upon |
-| `iconPack/model/IconTransform.kt` | Scale and rotation of single apps |
+| `iconPack/model/IconTransform.kt` | Scale, rotation and offset of single apps |
 | `utils/IconImporter.kt`, `utils/VectorToSvg.kt` | Picture, SVG or vector drawable of the user to icon |
 | `utils/ReflectHelper.kt` | `classOf`, `method`, `hookCompat`. They return null or skip if something is missing |
 | `ui/` | Compose app |
@@ -88,14 +88,15 @@ The user installs the APK over the old one and reports back with screenshots:
    icons show edge problems best.
 4. If something is wrong: name of the app and the LSPosed log.
 
-## Status (0.9.1)
+## Status (0.9.2)
 Confirmed by the user on the phone:
 * The first builds worked in general.
 * Shape only mode, and the light ring around icons is gone (0.7.1).
 * Scale of single apps, own images and the finer scale sliders (0.9.0).
 
 Built, but not confirmed on the phone:
-* Rotation of single apps (0.9.1). Drawing, storage and the screen were checked off the phone.
+* Transform sheet with the offset of single apps (0.9.2), and their rotation (0.9.1). Drawing, storage and the
+  sheet with its gestures were checked off the phone.
 * Folder shape and four icons in folders (0.8.0), with the open and close animation and the blur behind the
   folder. The drawing was checked off the phone with One UI's own mask, the hooks were not.
 * The shape on adaptive icons of the pack, and the "One UI squircle" shape (0.7.2). The drawing was checked

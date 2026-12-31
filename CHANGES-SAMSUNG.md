@@ -49,10 +49,14 @@ fallback instead.
 * When such a pack is updated, its icons are looked up again. When it is uninstalled, the apps go back
   to their normal icon. Upstream failed to update the database in that case.
 
-### Scale, rotation and images for single apps
-* **Icon scale** of one app: a slider on the page of the app in Icon variant, below its icon and name. It is
-  multiplied with the general scale and applies to every icon of the app: its own, the one of the pack or a
-  picked one. Shortcuts keep the general scale.
+### Scale, rotation, offset and images for single apps
+* **Transform sheet** (`TransformSheet`): "Edit" below the name of the app in Icon variant opens it, with a
+  large live preview, tabs for scale, rotation and offset, and Reset, Cancel and Save.
+  * Nothing is stored before Save. Handle, back and Cancel ask first if there are changes.
+  * The gestures of the Material sheet are off, only the handle can be dragged. The preview is drawn at 512
+    pixels and not cached.
+* **Icon scale** of one app. It is multiplied with the general scale and applies to every icon of the app: its
+  own, the one of the pack or a picked one. Shortcuts keep the general scale.
   * Kept per icon pack in the preferences (`AppPref.APP_TRANSFORMS`, `IconTransform.kt`), not in the database, as an
     app without a picked icon has no entry there. Not in `Pref`: the settings screen writes that file as a
     whole and would undo it.
@@ -61,13 +65,14 @@ fallback instead.
   * Below 1 with a chosen shape only the foreground gets smaller, so that no second outline shows up inside
     the shape. Above 1 without any shape or mask only the foreground grows.
   * "Restore default" resets it. Export and import include it
-    (`<appTransform package="" scale="" rotation="" />`, `<appScale>` of 0.9.0 is still read).
-* **Z-axis rotation** of one app: a second slider, stored and applied together with the scale. Full circle in
-  steps of 1°, typed values to 0.1°.
+    (`<appTransform package="" scale="" rotation="" offsetX="" offsetY="" />`, `<appScale>` of 0.9.0 is still read).
+* **Z-axis rotation** of one app, stored and applied together with the scale. Full circle in steps of 1°,
+  typed values to 0.1°, and chips for every 45°.
   * Only the artwork turns, the shape or system mask stays. Both layers of an adaptive icon turn. They are
     larger than the icon, so no gap shows at any angle. An opaque own image is enlarged to fill the corners.
   * Drawn once with the icon and cached (`IconHelper.rotate()`), no work per frame.
-* Both sliders hide while the lists below are scrolled.
+* **X and Y offset** of one app, up to 50% of the icon size, in steps of 1% with a D-pad. Only the foreground
+  of adaptive icons moves (`IconHelper.offset()`). The scale does not change the distance.
 * **Own image as icon**: "Custom" in the icon chooser takes a picture from the gallery, or a file: PNG, JPG,
   WebP, SVG or the XML source of an Android vector drawable. No permission is needed.
   * Hooked apps can't read the user's files, so a copy of 320 pixels is stored in the database, a few KB per

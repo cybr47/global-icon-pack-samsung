@@ -76,7 +76,11 @@ fun genIconFrom(
     val scale = transform.scale
     val totalScale = iconScale * scale
     IconHelper.processIcon(
-      IconHelper.rotate(baseIcon, transform.rotation),
+      moveIcon(
+        baseIcon,
+        transform,
+        if (baseIcon is AdaptiveIconDrawable) totalScale else totalScale * nonAdaptiveScale,
+      ),
       res,
       iconBacks.randomOrNull()?.newDrawable(),
       iconUpons.randomOrNull()?.newDrawable(),
@@ -94,8 +98,15 @@ fun genIconFrom(
     )
   } ?: transformIcon(baseIcon, transform)
 
+/** Rotate and offset. The icon is scaled by [scale] afterwards, which must not change the offset. */
+private fun moveIcon(icon: Drawable, transform: IconTransform, scale: Float) =
+  IconHelper.rotate(icon, transform.rotation).let {
+    if (scale <= 0f) it
+    else IconHelper.offset(it, transform.offsetX / 100 / scale, transform.offsetY / 100 / scale)
+  }
+
 private fun transformIcon(baseIcon: Drawable, transform: IconTransform): Drawable {
-  val icon = IconHelper.rotate(baseIcon, transform.rotation)
+  val icon = moveIcon(baseIcon, transform, transform.scale)
   val scale = transform.scale
   return if (scale == 1f) icon
   else if (icon is AdaptiveIconDrawable)
