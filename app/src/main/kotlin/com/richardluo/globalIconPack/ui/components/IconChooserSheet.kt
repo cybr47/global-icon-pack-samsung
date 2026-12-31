@@ -1,14 +1,21 @@
 package com.richardluo.globalIconPack.ui.components
 
 import android.annotation.SuppressLint
+import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,11 +28,14 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -35,6 +45,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SearchBarDefaults.inputFieldShape
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -56,6 +67,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.richardluo.globalIconPack.R
@@ -79,6 +91,8 @@ import me.zhanghai.compose.preference.Preference
 fun IconChooserSheet(
   vm: IconChooserVM = viewModel(),
   getOriginalIconImageHolder: (CompInfo) -> ImageHolder,
+  /** Samsung fork: offer images of the user as well */
+  allowImages: Boolean = false,
   replaceIcon: (CompInfo, VariantIcon) -> Unit,
 ) {
   val context = LocalContext.current
@@ -90,6 +104,21 @@ fun IconChooserSheet(
     vm.searchText.clearText()
   }
 
+  // The app may have been restarted while the picker was open, so these are always there
+  fun onImagePicked(uri: Uri?) {
+    uri ?: return
+    scope.launch {
+      val icon = vm.importImage(uri) ?: return@launch
+      replaceIcon(vm.compInfo ?: return@launch, icon)
+      sheetState.hide()
+      onDismissRequest()
+    }
+  }
+  val galleryLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia(), ::onImagePicked)
+  val fileLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument(), ::onImagePicked)
+
   if (!vm.variantSheet) return
 
   ModalBottomSheet(sheetState = sheetState, onDismissRequest = ::onDismissRequest) {
@@ -97,6 +126,7 @@ fun IconChooserSheet(
     val packDialogState = rememberSaveable { mutableStateOf(false) }
     // There is no icon pack to start with in shape only mode
     LaunchedEffect(Unit) { if (vm.iconPack?.pack == SHAPE_ONLY_PACK) packDialogState.value = true }
+    val imageDialogState = rememberSaveable { mutableStateOf(false) }
     val optionDialogState = remember { mutableStateOf(false) }
     val selectedIcon = remember { mutableStateOf<VariantIcon?>(null) }
 
@@ -185,6 +215,15 @@ fun IconChooserSheet(
       }
     }
 
+    fun LazyGridScope.ownImageItem() {
+      if (allowImages)
+        item(contentType = "OwnImage") {
+          OwnImageItem(stringResource(R.string.iconChooser_ownImage)) {
+            imageDialogState.value = true
+          }
+        }
+    }
+
     Box(modifier = Modifier.nestedScroll(expandedScrollConnection).clearFocusOnScroll()) {
       val searchBarHeight = 72.dp
 
@@ -212,11 +251,17 @@ fun IconChooserSheet(
                   expandState,
                 )
                 variantIconItems(
-                  if (expandState.value) suggestIcons else suggestIcons.take(shrinkSize)
+                  if (expandState.value) suggestIcons
+                  else suggestIcons.take(
+                      // Leave room for the own image. The size is 0 before the first layout
+                      if (allowImages) (shrinkSize - 1).coerceAtLeast(0) else shrinkSize
+                    )
                 )
+                ownImageItem()
               } else {
                 variantIconTitle(context.getString(R.string.iconChooser_suggestedIcons))
                 variantIconItems(suggestIcons)
+                ownImageItem()
               }
 
               variantIconTitle(context.getString(R.string.iconChooser_allIcons))
@@ -282,7 +327,20 @@ fun IconChooserSheet(
 
     LazyListDialog(
       packDialogState,
-      title = { Text(stringResource(R.string.general_iconPack)) },
+      title = {
+        if (allowImages)
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.general_iconPack), Modifier.weight(1f))
+            // This is the first thing to show up in shape only mode
+            TextButton({
+              packDialogState.value = false
+              imageDialogState.value = true
+            }) {
+              Text(stringResource(R.string.iconChooser_ownImage))
+            }
+          }
+        else Text(stringResource(R.string.general_iconPack))
+      },
       value = IconPackApps.flow.collectAsState(null).value?.toList(),
       key = { _, it -> it.first },
       focusItem = { it.first == vm.iconPack?.pack },
@@ -296,6 +354,48 @@ fun IconChooserSheet(
     class Option(val icon: ImageVector?, val name: String, val onClick: (VariantIcon) -> Unit)
 
     ProvideMyPreferenceTheme {
+      class ImageSource(val icon: ImageVector, val name: String, val summary: String, val open: () -> Unit)
+      LazyListDialog(
+        imageDialogState,
+        title = { Text(stringResource(R.string.iconChooser_ownImage)) },
+        value =
+          listOf(
+            ImageSource(
+              Icons.Outlined.PhotoLibrary,
+              stringResource(R.string.iconChooser_gallery),
+              stringResource(R.string.iconChooser_gallery_summary),
+            ) {
+              galleryLauncher.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+              )
+            },
+            ImageSource(
+              Icons.Outlined.FolderOpen,
+              stringResource(R.string.iconChooser_files),
+              stringResource(R.string.iconChooser_files_summary),
+            ) {
+              // File managers disagree about the type of SVG and XML files
+              fileLauncher.launch(
+                arrayOf("image/*", "text/xml", "application/xml", "application/octet-stream")
+              )
+            },
+          ),
+      ) { pos, source, dismiss ->
+        Preference(
+          modifier =
+            Modifier.padding(listItemPadding)
+              .clip(pos.toShape())
+              .background(MaterialTheme.colorScheme.surfaceContainerLow),
+          icon = { Icon(source.icon, source.name) },
+          title = { Text(source.name) },
+          summary = { Text(source.summary) },
+        ) {
+          dismiss()
+          runCatching { source.open() }
+            .onFailure { Toast.makeText(context, it.toString(), Toast.LENGTH_LONG).show() }
+        }
+      }
+
       LazyListDialog(
         optionDialogState,
         title = { Text(stringResource(R.string.common_options)) },
@@ -326,6 +426,38 @@ fun IconChooserSheet(
         }
       }
     }
+  }
+}
+
+/** Looks like an [AppIcon] */
+@Composable
+private fun OwnImageItem(label: String, onClick: () -> Unit) {
+  Column(
+    horizontalAlignment = Alignment.CenterHorizontally,
+    modifier =
+      Modifier.clip(MaterialTheme.shapes.medium)
+        .clickable(onClick = onClick)
+        .fillMaxWidth()
+        .padding(vertical = 8.dp, horizontal = 4.dp),
+  ) {
+    Box(
+      Modifier.padding(horizontal = 8.dp)
+        .fillMaxWidth()
+        .aspectRatio(1f)
+        .clip(MaterialTheme.shapes.large)
+        .background(MaterialTheme.colorScheme.secondaryContainer),
+      contentAlignment = Alignment.Center,
+    ) {
+      Icon(Icons.Outlined.AddPhotoAlternate, null)
+    }
+    Spacer(Modifier.height(12.dp))
+    Text(
+      label,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      style = MaterialTheme.typography.bodyMedium,
+      maxLines = 2,
+      textAlign = TextAlign.Center,
+    )
   }
 }
 

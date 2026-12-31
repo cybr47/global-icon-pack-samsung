@@ -39,6 +39,7 @@
     <string name="iconPack_overrideIconFallback">Override fallback configs</string>
     <string name="iconPack_overrideIconFallback_summary">Use new values for the fallback configs.</string>
     <string name="iconPack_iconPackScale">Scale</string>
+    <string name="iconPack_iconPackScale_singleApp">To scale or rotate a single app, open Icon variant and tap the app.</string>
     <string name="iconPack_iconPackShape">Shape</string>
     <string name="iconPack_iconPackShape_customize">Customize</string>
     <string name="iconPack_iconPackShape_pathData">Path data 100x100</string>
@@ -58,6 +59,10 @@
     <string name="samsung_home_summary">Home screen, apps screen, folders, Recents and edge panels. Turn this off to keep Theme Park or the stock icons there.</string>
     <string name="samsung_liveIcons">Live clock and calendar</string>
     <string name="samsung_liveIcons_summary">Keep the time on the Samsung Clock icon and the day on calendar icons up to date, if the pack supports it. Needs "Remove icon tray".</string>
+    <string name="samsung_folderShape">Folder shape</string>
+    <string name="samsung_folderShape_original">The shape of One UI</string>
+    <string name="samsung_folderFourIcons">Four icons in folders</string>
+    <string name="samsung_folderFourIcons_summary">Closed folders show four big icons instead of nine small ones. A grid chosen in Home Up stays.</string>
     <string name="samsung_notificationIcon">Pack icons for system notifications</string>
     <string name="samsung_notificationIcon_summary">Also replace the small icon of notifications from USB, Shell, LSPosed and other system packages. Needs "Show app icon in notifications" in One UI.</string>
     <string name="samsung_notificationFallback">Use the "android" icon as fallback</string>
@@ -90,8 +95,34 @@
     <string name="icons_filter_system">System apps</string>
 
     <string name="appIconList_activities">Activities</string>
+    <string name="scale_decrease">Smaller</string>
+    <string name="scale_increase">Larger</string>
     <string name="appIconList_shortcuts">Shortcuts</string>
     <string name="appIconList_warn_needHookSystem">You must hook system framework to get shortcuts.</string>
+
+    <string name="transform_edit">Edit</string>
+    <string name="transform_title">Transform</string>
+    <string name="transform_scale">Scale</string>
+    <string name="transform_rotation">Rotation</string>
+    <string name="transform_offset">Offset</string>
+    <string name="transform_scale_value">Icon scale</string>
+    <string name="transform_rotation_value">Z-axis rotation</string>
+    <string name="transform_rotation_decrease">Rotate counterclockwise</string>
+    <string name="transform_rotation_increase">Rotate clockwise</string>
+    <string name="transform_offset_x">X offset</string>
+    <string name="transform_offset_y">Y offset</string>
+    <string name="transform_offset_left">Move left</string>
+    <string name="transform_offset_up">Move up</string>
+    <string name="transform_offset_right">Move right</string>
+    <string name="transform_offset_down">Move down</string>
+    <string name="transform_offset_center">Center</string>
+    <string name="transform_reset">Reset</string>
+    <string name="transform_save">Save</string>
+    <string name="transform_close">Close</string>
+    <string name="transform_discard_title">Discard changes?</string>
+    <string name="transform_discard_summary">The changes to this icon are not saved yet.</string>
+    <string name="transform_discard">Discard</string>
+    <string name="transform_keepEditing">Keep editing</string>
 
     <string name="iconVariant_menu_modified">Modified</string>
     <string name="iconVariant_menu_export">Export</string>
@@ -117,6 +148,12 @@
     <string name="iconChooser_allIcons">All icons</string>
     <string name="iconChooser_asNormalIcon">As normal icon</string>
     <string name="iconChooser_asCalendarIcon">As calendar icon</string>
+    <string name="iconChooser_ownImage">Custom</string>
+    <string name="iconChooser_gallery">Gallery</string>
+    <string name="iconChooser_gallery_summary">PNG, JPG, WebP and other pictures</string>
+    <string name="iconChooser_files">Files</string>
+    <string name="iconChooser_files_summary">Also SVG and Android vector drawables (XML)</string>
+    <string name="iconChooser_warn_notImage">This file can not be used as an icon.</string>
     <string name="iconChooser_warn_notCalendarIcon">Not a valid calendar icon!</string>
 
     <string name="autoFill">Auto fill</string>

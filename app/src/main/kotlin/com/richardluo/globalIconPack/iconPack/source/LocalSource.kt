@@ -13,9 +13,11 @@ import com.richardluo.globalIconPack.iconPack.model.FallbackOwner
 import com.richardluo.globalIconPack.iconPack.model.FallbackSettings
 import com.richardluo.globalIconPack.iconPack.model.IconEntry
 import com.richardluo.globalIconPack.iconPack.model.IconPackConfig
+import com.richardluo.globalIconPack.iconPack.model.IconTransform
 import com.richardluo.globalIconPack.iconPack.model.NormalIconEntry
 import com.richardluo.globalIconPack.iconPack.model.ResourceOwner
 import com.richardluo.globalIconPack.iconPack.model.defaultIconPackConfig
+import com.richardluo.globalIconPack.iconPack.model.loadAppTransforms
 import com.richardluo.globalIconPack.utils.Logger.logD
 import com.richardluo.globalIconPack.utils.Logger.logE
 import com.richardluo.globalIconPack.utils.ThemeColorMonitor
@@ -33,6 +35,7 @@ class LocalSource(
 ) : Source, ResourceOwner(context, pack) {
   private val iconPackAsFallback = config.iconPackAsFallback
   override val shapeAllIcons = config.shapeOnly
+  override val appTransforms = context(xposed) { loadAppTransforms(pack) }
   override val packIconShape
     get() = fallbackOwner.packIconShape
 
@@ -51,7 +54,8 @@ class LocalSource(
       iconEntryList =
         info.iconEntryMap.map { (cn, entry) ->
           indexMap[cn] = i++
-          entry
+          val transform = getTransform(cn.packageName)
+          if (transform == IconTransform.NONE) entry else TransformedIconEntry(entry, transform)
         }
     }
   }
@@ -85,9 +89,9 @@ class LocalSource(
   private fun getDrawableId(name: String) = getIdByName(name)
 
   context(xposed: XposedInterface)
-  override fun genIconFrom(baseIcon: Drawable): Drawable {
+  override fun genIconFrom(baseIcon: Drawable, transform: IconTransform): Drawable {
     updateResources()
-    return genIconFrom(res, baseIcon, fallbackOwner.iconFallback)
+    return genIconFrom(res, baseIcon, fallbackOwner.iconFallback, transform)
   }
 
   context(xposed: XposedInterface)
@@ -96,6 +100,9 @@ class LocalSource(
     return maskIconFrom(res, baseIcon, fallbackOwner.iconFallback?.iconMasks)
   }
 }
+
+private class TransformedIconEntry(entry: IconEntry, override val transform: IconTransform) :
+  IconEntry by entry
 
 interface IconPackInfo {
   val iconBacks: List<String>

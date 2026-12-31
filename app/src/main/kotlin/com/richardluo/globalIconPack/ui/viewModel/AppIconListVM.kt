@@ -11,10 +11,12 @@ import android.os.Process
 import android.util.Log
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.richardluo.globalIconPack.R
 import com.richardluo.globalIconPack.MyApplication
+import com.richardluo.globalIconPack.R
+import com.richardluo.globalIconPack.iconPack.model.IconTransform
 import com.richardluo.globalIconPack.ui.components.ImageHolder
 import com.richardluo.globalIconPack.ui.model.ActivityCompInfo
 import com.richardluo.globalIconPack.ui.model.AnyCompIcon
@@ -54,6 +56,20 @@ interface IconsHolder {
   fun restoreDefault(info: AppCompInfo)
 
   fun clearAll(info: AppCompInfo)
+
+  // Samsung fork
+  /** Single apps can have their own scale, rotation, offset and an image of the user as icon. */
+  val isCustomizable: Boolean
+    get() = false
+
+  /** Can be read in a composable, which follows the changes. */
+  fun getAppTransform(packageName: String) = IconTransform.NONE
+
+  fun setAppTransform(packageName: String, transform: IconTransform) {}
+
+  /** The icon as it would look with [transform], without saving that. */
+  suspend fun renderPreview(compIcon: AnyCompIcon, transform: IconTransform): ImageBitmap =
+    emptyImageBitmap
 }
 
 class AppIconListVM(context: Application, iconsHolder: IconsHolder, appIcon: AppCompIcon) :

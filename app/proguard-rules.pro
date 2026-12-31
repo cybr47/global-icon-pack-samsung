@@ -30,3 +30,6 @@
 -keep,allowoptimization,allowobfuscation public class * extends io.github.libxposed.api.XposedModule {
     public <init>();
 }
+
+# Looks up elements and attributes of an SVG by the names of its enums
+-keep class com.caverock.androidsvg.** { *; }

@@ -20,10 +20,12 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.ClearAll
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
@@ -43,11 +45,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import com.richardluo.globalIconPack.R
+import com.richardluo.globalIconPack.iconPack.model.IconEntry
+import com.richardluo.globalIconPack.iconPack.model.IconTransform
 import com.richardluo.globalIconPack.ui.components.AnimatedLoadingCircle
 import com.richardluo.globalIconPack.ui.components.IconButtonWithTooltip
 import com.richardluo.globalIconPack.ui.components.IconChooserSheet
@@ -58,6 +65,7 @@ import com.richardluo.globalIconPack.ui.components.ListItemPos
 import com.richardluo.globalIconPack.ui.components.LocalBackStack
 import com.richardluo.globalIconPack.ui.components.MyDropdownMenu
 import com.richardluo.globalIconPack.ui.components.OneLineText
+import com.richardluo.globalIconPack.ui.components.TransformSheet
 import com.richardluo.globalIconPack.ui.components.WithSearch
 import com.richardluo.globalIconPack.ui.components.sharedBounds
 import com.richardluo.globalIconPack.ui.components.toShape
@@ -136,13 +144,21 @@ fun AppIconListPage(iconsHolder: IconsHolder, appIcon: AppCompIcon) {
 
   fun openChooser(compIcon: AnyCompIcon) {
     val (info, entry) = compIcon
-    iconChooser.open(info, iconsHolder.currentIconPack ?: return, entry?.entry?.name, entry?.pack)
+    val packEntry = entry?.takeIf { it.entry.type != IconEntry.Type.Image }
+    iconChooser.open(
+      info,
+      iconsHolder.currentIconPack ?: return,
+      packEntry?.entry?.name,
+      packEntry?.pack,
+    )
   }
 
   val info = appIcon.info
   val entry = vm.appIconEntry.getValue()
   val compIcon = AnyCompIcon(info, entry)
   val packageName = info.componentName.packageName
+  val appTransform = iconsHolder.getAppTransform(packageName)
+  var showTransform by rememberSaveable { mutableStateOf(false) }
 
   Scaffold(
     modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -168,7 +184,10 @@ fun AppIconListPage(iconsHolder: IconsHolder, appIcon: AppCompIcon) {
                         },
                       contentScale = ContentScale.Fit,
                       imageHolder =
-                        remember(entry?.entry?.name) { iconsHolder.getImageHolder(compIcon) },
+                        remember(entry?.entry?.name, appTransform) {
+                          iconsHolder.getImageHolder(compIcon)
+                        },
+                      keepLast = iconsHolder.isCustomizable,
                     )
                   },
                   {
@@ -179,10 +198,22 @@ fun AppIconListPage(iconsHolder: IconsHolder, appIcon: AppCompIcon) {
                     )
                   },
                   {
-                    OneLineText(
-                      info.componentName.packageName,
-                      style = MaterialTheme.typography.bodyMedium,
-                    )
+                    Column {
+                      OneLineText(
+                        info.componentName.packageName,
+                        style = MaterialTheme.typography.bodyMedium,
+                      )
+                      if (iconsHolder.isCustomizable)
+                        FilledTonalButton(
+                          onClick = { showTransform = true },
+                          modifier = Modifier.height(32.dp),
+                          contentPadding = PaddingValues(start = 12.dp, end = 16.dp),
+                        ) {
+                          Icon(Icons.Outlined.Edit, null, Modifier.size(18.dp))
+                          Spacer(Modifier.width(8.dp))
+                          Text(stringResource(R.string.transform_edit))
+                        }
+                    }
                   },
                   shape = null,
                   padding = PaddingValues.Zero,
@@ -194,7 +225,10 @@ fun AppIconListPage(iconsHolder: IconsHolder, appIcon: AppCompIcon) {
                     modifier = Modifier.size(36.dp).clickable { openChooser(compIcon) },
                     contentScale = ContentScale.Fit,
                     imageHolder =
-                      remember(entry?.entry?.name) { iconsHolder.getImageHolder(compIcon) },
+                      remember(entry?.entry?.name, appTransform) {
+                        iconsHolder.getImageHolder(compIcon)
+                      },
+                    keepLast = iconsHolder.isCustomizable,
                   )
                   Spacer(modifier = Modifier.width(12.dp))
                   OneLineText(info.label)
@@ -232,6 +266,10 @@ fun AppIconListPage(iconsHolder: IconsHolder, appIcon: AppCompIcon) {
               }
             },
             modifier = Modifier.fillMaxWidth(),
+            // Room for the button below the name, with larger text as well
+            expandedHeight =
+              if (iconsHolder.isCustomizable) 132.dp + with(LocalDensity.current) { 56.sp.toDp() }
+              else Dp.Unspecified,
             scrollBehavior = scrollBehavior,
           )
         }
@@ -259,12 +297,27 @@ fun AppIconListPage(iconsHolder: IconsHolder, appIcon: AppCompIcon) {
       IconList(
         tabs[it].flow.getValue(null),
         pagePadding,
+        iconsHolder::getAppTransform,
         iconsHolder::getImageHolder,
         ::openChooser,
       )
     }
 
-    IconChooserSheet(iconChooser, { iconsHolder.getImageHolder(it to null) }, iconsHolder::saveIcon)
+    IconChooserSheet(
+      iconChooser,
+      { iconsHolder.getImageHolder(it to null) },
+      allowImages = iconsHolder.isCustomizable,
+      replaceIcon = iconsHolder::saveIcon,
+    )
+
+    if (showTransform)
+      TransformSheet(
+        info.label,
+        appTransform,
+        renderPreview = { iconsHolder.renderPreview(compIcon, it) },
+        onSave = { iconsHolder.setAppTransform(packageName, it) },
+        onClose = { showTransform = false },
+      )
   }
 }
 
@@ -272,6 +325,7 @@ fun AppIconListPage(iconsHolder: IconsHolder, appIcon: AppCompIcon) {
 private fun IconList(
   icons: List<AnyCompIcon>?,
   contentPadding: PaddingValues,
+  getAppTransform: (String) -> IconTransform,
   getImageHolder: (AnyCompIcon) -> ImageHolder,
   onClick: (AnyCompIcon) -> Unit,
 ) {
@@ -286,7 +340,11 @@ private fun IconList(
               contentDescription = info.label,
               modifier = Modifier.aspectRatio(1f),
               contentScale = ContentScale.Fit,
-              imageHolder = remember(it.entry?.entry?.name) { getImageHolder(it) },
+              imageHolder =
+                remember(it.entry?.entry?.name, getAppTransform(info.componentName.packageName)) {
+                  getImageHolder(it)
+                },
+              keepLast = true,
             )
           },
           { OneLineText(info.label) },

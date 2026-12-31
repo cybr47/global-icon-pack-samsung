@@ -43,6 +43,9 @@ object Pref {
   val SAMSUNG_NO_ICON_TRAY = "samsungNoIconTray" defaultTo true
   val SAMSUNG_HOME = "samsungHome" defaultTo true
   val SAMSUNG_LIVE_ICONS = "samsungLiveIcons" defaultTo true
+  // Path of the folder shape, empty for the one of One UI
+  val SAMSUNG_FOLDER_SHAPE = "samsungFolderShape" defaultTo ""
+  val SAMSUNG_FOLDER_FOUR_ICONS = "samsungFolderFourIcons" defaultTo false
   val SAMSUNG_NOTIFICATION_ICON = "samsungNotificationIcon" defaultTo true
   val SAMSUNG_NOTIFICATION_FALLBACK = "samsungNotificationFallback" defaultTo true
 }
@@ -53,6 +56,9 @@ object AppPref {
   val LOCK_SETTINGS = "lockSettings" defaultTo false
   // Other icon packs that icons were picked from, see IconPackDB.syncOverridePacks()
   val OVERRIDE_PACKS = "overridePacks" defaultTo emptySet<String>()
+  // Samsung fork: scale and rotation of single apps, see getAppTransforms(). Not in Pref, the settings screen writes
+  // that file as a whole and would undo it
+  val APP_TRANSFORMS = "appScales" defaultTo emptySet<String>()
 }
 
 fun SharedPreferences.get(pair: PrefEntry<String>) = getString(pair.key, pair.def) as String

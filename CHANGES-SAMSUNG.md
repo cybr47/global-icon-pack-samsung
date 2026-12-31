@@ -49,6 +49,42 @@ fallback instead.
 * When such a pack is updated, its icons are looked up again. When it is uninstalled, the apps go back
   to their normal icon. Upstream failed to update the database in that case.
 
+### Scale, rotation, offset and images for single apps
+* **Transform sheet** (`TransformSheet`): "Edit" below the name of the app in Icon variant opens it, with a
+  large live preview, tabs for scale, rotation and offset, and Reset, Cancel and Save.
+  * Nothing is stored before Save. Handle, back and Cancel ask first if there are changes.
+  * The gestures of the Material sheet are off, only the handle can be dragged. The preview is drawn at 512
+    pixels and not cached.
+* **Icon scale** of one app. It is multiplied with the general scale and applies to every icon of the app: its
+  own, the one of the pack or a picked one. Shortcuts keep the general scale.
+  * Kept per icon pack in the preferences (`AppPref.APP_TRANSFORMS`, `IconTransform.kt`), not in the database, as an
+    app without a picked icon has no entry there. Not in `Pref`: the settings screen writes that file as a
+    whole and would undo it.
+  * `IconEntry.transform` carries it for picked and pack icons. For an app's own icon `ReplaceIcon` finds the
+    package by the icon resource. Nothing is looked up if no app was changed.
+  * Below 1 with a chosen shape only the foreground gets smaller, so that no second outline shows up inside
+    the shape. Above 1 without any shape or mask only the foreground grows.
+  * "Restore default" resets it. Export and import include it
+    (`<appTransform package="" scale="" rotation="" offsetX="" offsetY="" />`, `<appScale>` of 0.9.0 is still read).
+* **Z-axis rotation** of one app, stored and applied together with the scale. Full circle in steps of 1°,
+  typed values to 0.1°, and chips for every 45°.
+  * Only the artwork turns, the shape or system mask stays. Both layers of an adaptive icon turn. They are
+    larger than the icon, so no gap shows at any angle. An opaque own image is enlarged to fill the corners.
+  * Drawn once with the icon and cached (`IconHelper.rotate()`), no work per frame.
+* **X and Y offset** of one app, up to 50% of the icon size, in steps of 1% with a D-pad. Only the foreground
+  of adaptive icons moves (`IconHelper.offset()`). The scale does not change the distance.
+* **Own image as icon**: "Custom" in the icon chooser takes a picture from the gallery, or a file: PNG, JPG,
+  WebP, SVG or the XML source of an Android vector drawable. No permission is needed.
+  * Hooked apps can't read the user's files, so a copy of 320 pixels is stored in the database, a few KB per
+    icon (`ImageIconEntry`, `IconImporter`). SVG and vectors become a picture too.
+  * Pictures without transparency fill the shape and are cropped to a square. Others are never cropped and
+    count as a pack icon that is not adaptive.
+  * Exported as `<image component="" opaque="" data="" />`. Not available in the icon pack merger.
+  * New library: [AndroidSVG](https://github.com/BigBadaboom/androidsvg) 1.4, Apache License 2.0. Only the app
+    uses it. `VectorToSvg` translates vector drawables for it, as the system reads only compiled ones.
+* **Scale sliders** move in steps of 0.01 instead of 0.1 and have − and + buttons, which repeat while held
+  (`ScaleSlider`). A typed value may use a comma, and an invalid one no longer crashes the app.
+
 ## Every selected app
 * **No icon tray** (`xposed/SamsungNoIconTray.kt`). Icons of the pack and stock icons that went through
   the fallback are returned straight from `ApplicationPackageManager.loadUnbadgedItemIcon()` and
@@ -75,6 +111,17 @@ on top. The switch "Use the icon pack in One UI Home" leaves the process alone c
   One UI Home.
 * **Open and close animation**: uses the icon as it is, like One UI does for icons from the theme
   store. The stock animation clips the icon to the One UI shape and fills the window with a colour.
+* **Folders** (`xposed/SamsungFolder.kt`). "Folder shape" and "Four icons in folders", both off by default.
+  They hook `FolderPreviewDrawerImpl`, which One UI Home asks for the shape, grid and icon positions of
+  closed folders.
+  * The shape replaces the mask of One UI, with the same margin. It also cuts the blur behind the folder.
+    The mask is drawn once and kept. One UI's thin shadow is left out, it has the outline of its own shape.
+  * Four icons take 30% of the folder each, so that they fit into a circle. Only the default grid of
+    three changes, one chosen in Home Up stays.
+  * The animations for opening, closing, creating and dropping into a folder are the ones of One UI.
+    They start and end at the picture and the positions from the same class, so they match without a hook.
+  * The approach was learned from [Material One](https://github.com/cybr47/Material-One). No code was
+    copied, as it has no license.
 
 ## System UI
 * **System notifications** (`xposed/SamsungNotificationIcon.kt`). One UI shows the monochrome small
@@ -96,6 +143,7 @@ on top. The switch "Use the icon pack in One UI Home" leaves the process alone c
   and restarts it. The home screen layout is not touched.
 * "Restart Others" stops all recommended apps except System UI, One UI Home and the framework.
 * The recommended apps in LSPosed are the Samsung ones.
+* The shape chooser is a function of its own (`ShapePicker`), icons and folders use it.
 * A shortcut on the Samsung page opens the icon variant screen on "System apps".
 
 ## Removed, because they only work with Launcher3 or the Pixel Launcher

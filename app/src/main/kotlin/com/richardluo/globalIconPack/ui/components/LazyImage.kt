@@ -60,7 +60,27 @@ fun LazyImage(
   colorFilter: ColorFilter? = null,
   filterQuality: FilterQuality = DefaultFilterQuality,
   imageHolder: ImageHolder,
+  /** Keep showing the last image until the next one is ready, for images that change continuously */
+  keepLast: Boolean = false,
 ) {
+  if (keepLast) {
+    var image by remember { mutableStateOf(imageHolder.getImage()) }
+    LaunchedEffect(imageHolder) { image = imageHolder.getImage() ?: imageHolder.loadImage() }
+    image?.let {
+      Image(
+        bitmap = it,
+        contentDescription = contentDescription,
+        modifier = modifier,
+        alignment = alignment,
+        contentScale = contentScale,
+        alpha = alpha,
+        colorFilter = colorFilter,
+        filterQuality = filterQuality,
+      )
+    } ?: Box(modifier = modifier.shimmer())
+    return
+  }
+
   var image by remember(imageHolder) { mutableStateOf(imageHolder.getImage()) }
   if (image == null) LaunchedEffect(imageHolder) { image = imageHolder.loadImage() }
   Crossfade(targetState = image, modifier = modifier) { targetImage ->

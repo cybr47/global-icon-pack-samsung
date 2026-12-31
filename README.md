@@ -43,6 +43,8 @@ Every app keeps its own icon, cut to one shape. No icon pack is needed.
 3. To use another icon for a single app, open **Icon variant**, tap the app, tap its icon at the top and pick one from any installed icon pack. It gets the same shape. **Original icon** goes back to the stock one. This needs share or provider mode.
 4. Restart the apps as in step 6 above.
 
+To scale, rotate or move the icon of one app or use your own picture, see [below](#one-app-scale-rotation-offset-or-own-picture).
+
 There is no One UI tray, emboss, shadow, palette colour or night dimming on any of these icons.
 
 ### One shape for all icons, with an icon pack
@@ -50,15 +52,30 @@ There is no One UI tray, emboss, shadow, palette colour or night dimming on any 
 2. Keep **Apply shape to icon pack icons** on. The adaptive icons of the pack get the same shape and scale as the apps it does not cover. Pack icons that are plain images keep their own shape. Turn it off to leave all pack icons as they are.
 3. Restart the apps as in step 6 above.
 
+### One app: scale, rotation, offset or own picture
+Open **Icon variant** and tap the app. This works with an icon pack and with shape only, in share and provider mode.
+* **Edit**, below the name of the app, opens **Transform** with a large preview. Nothing changes before you tap **Save**. Tap a number to type it, hold a button to repeat it.
+  * **Scale** comes on top of the general **Scale**: 1.00 changes nothing.
+  * **Rotation** turns the icon by any angle, the shape stays as it is.
+  * **Offset** moves the icon in steps of 1% of its size. Of adaptive icons only the foreground moves. The button in the middle centers it.
+  * **Reset** sets all three back. Swipe the handle down, or tap **Cancel**, to close.
+* **Custom**: tap the icon at the top, then **Custom**. **Gallery** is for pictures, **Files** also takes SVG files and Android vector drawables (XML). A picture without transparency fills the shape and is cropped to a square. A transparent one gets the shape colour behind it in shape only mode.
+* **Restore default** in the menu of the app resets the transform and the icon.
+
+Restart the apps as in step 6 above.
+
 ### The Samsung page
 * **Remove icon tray**: shows icons as they are, without the One UI tray, Theme Park icons, palette colours or night dimming. It works in every selected app. This includes the apps the pack does not cover: they show their stock icon, shaped by the fallback settings on the second page. Without a shape there, the stock icon has the outline of One UI.
 * **Remove shadow underneath**: from the original, for bubbles and some lists in Settings.
 * **Use the icon pack in One UI Home**: turn it off to leave the home screen to Theme Park.
 * **Live clock and calendar**: shows the time on the Samsung Clock icon and the day on calendar icons. The pack has to support it.
+* **Folder shape**: the shape of closed folders on the home screen and apps screen: circle, superellipse, any other, or your own path with **Customize**. **Original** is the one of One UI.
+* **Four icons in folders**: closed folders show four big icons instead of nine small ones. A grid chosen in Good Lock's Home Up is kept.
 * **Pack icons for system notifications**, **Use the "android" icon as fallback**, **Choose icons for system packages**: for notifications from USB, Shell, LSPosed and similar.
 
 ### Good to know
 * One UI Home saves every icon it draws. After changing the icon pack or an icon variant, always use **Clear Icon Cache & Restart One UI Home**. It deletes `Icon.db` and `FolderIcon.db` only, never the home screen layout.
+* A chosen folder shape also replaces the folder picture of a theme or Theme Park. The folder keeps its colour, and folders with a see-through background stay as they are. Large folders and the window of an open folder keep their shape.
 * When you stop using the module, clear the icon cache too. Otherwise the pack icons stay until the apps are updated.
 * The clock icon moves once a minute, like the stock one, and has no second hand. Other clock apps show a fixed time.
 * With **Remove icon tray** on, Theme Park icons and palette colours are not used, not even for apps the pack does not cover. Turn it off if you want Theme Park to keep those.

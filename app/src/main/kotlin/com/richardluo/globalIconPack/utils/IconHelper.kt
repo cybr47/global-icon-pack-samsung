@@ -16,7 +16,12 @@ import android.graphics.drawable.DrawableWrapper
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.graphics.drawable.toDrawable
+import androidx.core.graphics.withRotation
+import androidx.core.graphics.withTranslation
+import kotlin.math.abs
 import kotlin.math.ceil
+import kotlin.math.cos
+import kotlin.math.sin
 
 object IconHelper {
   val ADAPTIVE_ICON_VIEWPORT_SCALE = 1 / (1 + 2 * AdaptiveIconDrawable.getExtraInsetFraction())
@@ -282,6 +287,98 @@ object IconHelper {
 
       fun canConstantState() = cs != null
     }
+  }
+
+  /** Samsung fork: turns what is drawn, not the bounds. Corners outside of the bounds are cut off. */
+  class RotatedDrawable(drawable: Drawable, private val state: CState) : DrawableWrapper(drawable) {
+
+    constructor(
+      drawable: Drawable,
+      degrees: Float,
+    ) : this(drawable, CState(drawable.constantState, degrees))
+
+    override fun draw(canvas: Canvas) {
+      canvas.withRotation(state.degrees, bounds.exactCenterX(), bounds.exactCenterY()) {
+        super.draw(this)
+      }
+    }
+
+    override fun getConstantState(): ConstantState? = state.takeIf { it.canConstantState() }
+
+    class CState(private val cs: ConstantState?, val degrees: Float) : ConstantState() {
+      override fun newDrawable(): Drawable = RotatedDrawable(cs!!.newDrawable(), this)
+
+      override fun getChangingConfigurations(): Int = cs!!.changingConfigurations
+
+      fun canConstantState() = cs != null
+    }
+  }
+
+  /**
+   * Turn the artwork of an icon. The layers of an adaptive icon are larger than the icon, so they still
+   * fill it at every angle and its outline stays where it is.
+   */
+  fun rotate(icon: Drawable, degrees: Float): Drawable {
+    if (degrees == 0f) return icon
+    if (icon !is AdaptiveIconDrawable) {
+      // The edges are no longer straight
+      (icon as? BitmapDrawable)?.setAntiAlias(true)
+      return RotatedDrawable(icon, degrees)
+    }
+    val background = icon.background?.let { RotatedDrawable(it, degrees) }
+    val foreground =
+      icon.foreground?.let {
+        // A picture of the user is only as large as the icon, so enlarge it to fill the corners
+        val cover =
+          if (it is ScaleDrawable) Math.toRadians(degrees.toDouble()).let { a -> abs(cos(a)) + abs(sin(a)) }
+          else 1.0
+        scale(RotatedDrawable(it, degrees), cover.toFloat())
+      }
+    return if (icon is UnClipAdaptiveIconDrawable) UnClipAdaptiveIconDrawable(background, foreground)
+    else AdaptiveIconDrawable(background, foreground)
+  }
+
+  /** Samsung fork: moves what is drawn, by fractions of the bounds. */
+  class OffsetDrawable(drawable: Drawable, private val state: CState) : DrawableWrapper(drawable) {
+
+    constructor(
+      drawable: Drawable,
+      x: Float,
+      y: Float,
+    ) : this(drawable, CState(drawable.constantState, x, y))
+
+    override fun draw(canvas: Canvas) {
+      canvas.withTranslation(state.x * bounds.width(), state.y * bounds.height()) {
+        super.draw(this)
+      }
+    }
+
+    override fun getConstantState(): ConstantState? = state.takeIf { it.canConstantState() }
+
+    class CState(private val cs: ConstantState?, val x: Float, val y: Float) : ConstantState() {
+      override fun newDrawable(): Drawable = OffsetDrawable(cs!!.newDrawable(), this)
+
+      override fun getChangingConfigurations(): Int = cs!!.changingConfigurations
+
+      fun canConstantState() = cs != null
+    }
+  }
+
+  /**
+   * Move the artwork of an icon by fractions of the icon size. The background of an adaptive icon stays,
+   * so no gap shows at the edge.
+   */
+  fun offset(icon: Drawable, x: Float, y: Float): Drawable {
+    if (x == 0f && y == 0f) return icon
+    if (icon !is AdaptiveIconDrawable) return OffsetDrawable(icon, x, y)
+    // The layers are larger than the icon
+    val foreground =
+      icon.foreground?.let {
+        OffsetDrawable(it, x * ADAPTIVE_ICON_VIEWPORT_SCALE, y * ADAPTIVE_ICON_VIEWPORT_SCALE)
+      }
+    return if (icon is UnClipAdaptiveIconDrawable)
+      UnClipAdaptiveIconDrawable(icon.background, foreground)
+    else AdaptiveIconDrawable(icon.background, foreground)
   }
 
   fun scale(drawable: Drawable, scale: Float = ADAPTIVE_ICON_VIEWPORT_SCALE) =

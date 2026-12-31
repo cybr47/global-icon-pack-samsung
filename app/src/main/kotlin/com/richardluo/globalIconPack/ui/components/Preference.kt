@@ -250,6 +250,8 @@ inline fun LazyListScope.mySliderPreference(
   noinline summary: @Composable ((Float) -> Unit)? = null,
   noinline valueToText: (Float) -> String = { it.toString() },
   noinline textToValue: (String) -> Float = { it.toFloat() },
+  /** Samsung fork: the value is a scale, use [ScaleSlider] */
+  isScale: Boolean = false,
 ) {
   item(key = key, contentType = "MySliderPreference") {
     val state = rememberState()
@@ -268,6 +270,7 @@ inline fun LazyListScope.mySliderPreference(
       summary = summary?.let { { it(sliderValue) } },
       valueToText = valueToText,
       textToValue = textToValue,
+      scaleRange = if (isScale) valueRange else null,
     )
   }
 }
@@ -285,6 +288,7 @@ fun MySliderPreference(
   summary: @Composable (() -> Unit)? = null,
   valueToText: (Float) -> String = { it.toString() },
   textToValue: (String) -> Float = { it.toFloat() },
+  scaleRange: ClosedFloatingPointRange<Float>? = null,
 ) {
   val dialogState = remember { mutableStateOf(false) }
 
@@ -299,6 +303,11 @@ fun MySliderPreference(
     summary = {
       Column {
         summary?.invoke()
+
+        if (scaleRange != null) {
+          ScaleSlider(state, scaleRange, enabled = enabled, onValueChangeFinished = onValueChange)
+          return@Column
+        }
 
         val interactionSource = remember { MutableInteractionSource() }
         Slider(
@@ -332,7 +341,9 @@ fun MySliderPreference(
     initValue = valueToText(state.value),
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
   ) {
-    val value = textToValue(it.toString())
+    val value =
+      runCatching { textToValue(it.toString()) }.getOrNull()?.takeIf { value -> value > 0 }
+        ?: return@TextFieldDialog
     onValueChange(value)
     state.value = value
   }
